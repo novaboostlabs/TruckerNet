@@ -1,8 +1,8 @@
 import React, { useCallback, useContext, useEffect, useRef, useState, useMemo } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, ScrollView,
-  Alert, TextInput, KeyboardAvoidingView, Platform, Linking, Switch, ActivityIndicator,
+  View, TouchableOpacity, StyleSheet, ScrollView, Alert, KeyboardAvoidingView, Platform, Linking, Switch, ActivityIndicator,
 } from 'react-native';
+import { Text, TextInput } from '../ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';

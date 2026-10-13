@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal, TextInput, Alert } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ScrollView, Modal, Alert } from 'react-native';
+import { Text, TextInput } from '../ui/Text';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -613,19 +614,21 @@ export default function HistoryScreen() {
                             onPress={() => openLoad(load.id)}
                           >
                             <View style={styles.loadLeft}>
-                              <View style={styles.loadRouteRow}>
-                                <Text style={styles.loadRoute} numberOfLines={1}>
-                                  {load.from.split(',')[0]} → {load.to.split(',')[0]}
-                                </Text>
+                              {/* Lane gets the full line; the status pill moves to the meta line
+                                  (side by side it cut the lane to "Dallas → Atla…" on 390-pt phones). */}
+                              <Text style={styles.loadRoute} numberOfLines={1}>
+                                {load.from.split(',')[0]} → {load.to.split(',')[0]}
+                              </Text>
+                              <View style={styles.loadMetaRow}>
                                 {!!STATUS_PILL_I18N[load.status] && (
                                   <View style={styles.statusPill}>
-                                    <Text style={styles.statusPillText}>{t(`addLoad.statuses.${STATUS_PILL_I18N[load.status]}`)}</Text>
+                                    <Text style={styles.statusPillText} numberOfLines={1}>{t(`addLoad.statuses.${STATUS_PILL_I18N[load.status]}`)}</Text>
                                   </View>
                                 )}
+                                <Text style={styles.loadMeta} numberOfLines={1}>
+                                  {load.date} · {Math.round(load.miles).toLocaleString()} mi · ${load.rpm.toFixed(2)}/mi
+                                </Text>
                               </View>
-                              <Text style={styles.loadMeta}>
-                                {load.date} · {Math.round(load.miles).toLocaleString()} mi · ${load.rpm.toFixed(2)}/mi
-                              </Text>
                             </View>
                             <View style={styles.loadRight}>
                               <Text style={[styles.loadNet, { color: load.positive ? Colors.primary : Colors.danger }]}>
@@ -703,19 +706,21 @@ export default function HistoryScreen() {
                         onPress={() => openLoad(item.load.id)}
                       >
                         <View style={styles.loadLeft}>
-                          <View style={styles.loadRouteRow}>
-                            <Text style={styles.loadRoute} numberOfLines={1}>
-                              {item.load.from.split(',')[0]} → {item.load.to.split(',')[0]}
-                            </Text>
+                          {/* Lane gets the full line; the status pill moves to the meta line
+                              (side by side it cut the lane to "Dallas → Atla…" on 390-pt phones). */}
+                          <Text style={styles.loadRoute} numberOfLines={1}>
+                            {item.load.from.split(',')[0]} → {item.load.to.split(',')[0]}
+                          </Text>
+                          <View style={styles.loadMetaRow}>
                             {!!STATUS_PILL_I18N[item.load.status] && (
                               <View style={styles.statusPill}>
-                                <Text style={styles.statusPillText}>{t(`addLoad.statuses.${STATUS_PILL_I18N[item.load.status]}`)}</Text>
+                                <Text style={styles.statusPillText} numberOfLines={1}>{t(`addLoad.statuses.${STATUS_PILL_I18N[item.load.status]}`)}</Text>
                               </View>
                             )}
+                            <Text style={styles.loadMeta} numberOfLines={1}>
+                              {item.load.date} · {Math.round(item.load.miles).toLocaleString()} mi · ${item.load.rpm.toFixed(2)}/mi
+                            </Text>
                           </View>
-                          <Text style={styles.loadMeta}>
-                            {item.load.date} · {Math.round(item.load.miles).toLocaleString()} mi · ${item.load.rpm.toFixed(2)}/mi
-                          </Text>
                         </View>
                         <View style={styles.loadRight}>
                           <Text style={[styles.loadNet, { color: item.load.positive ? Colors.primary : Colors.danger }]}>
@@ -861,14 +866,14 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
   loadRow:     { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: Spacing.cardPad },
   loadLeft:    { flex: 1, marginRight: 12 },
   loadRoute:   { fontFamily: FontFamily.monoSemiBold, fontSize: FontSize.body, color: Colors.textPrimary, marginBottom: 3, flexShrink: 1 },
-  loadRouteRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  loadMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   statusPill: {
     backgroundColor: Colors.secondaryDim, borderWidth: 1, borderColor: Colors.secondary + '45',
-    borderRadius: Radius.pill, paddingHorizontal: 7, paddingVertical: 2, marginBottom: 3,
+    borderRadius: Radius.pill, paddingHorizontal: 6, paddingVertical: 1,
   },
   statusPillText: { fontFamily: FontFamily.monoSemiBold, fontSize: 9, color: Colors.secondary, letterSpacing: 0.5 },
-  loadMeta:    { fontFamily: FontFamily.regular, fontSize: FontSize.caption, color: Colors.textSecondary },
-  loadRight:   { alignItems: 'flex-end' },
+  loadMeta:    { fontFamily: FontFamily.regular, fontSize: FontSize.caption, color: Colors.textSecondary, flexShrink: 1 },
+  loadRight:   { alignItems: 'flex-end', flexShrink: 0 },
   loadNet:     { fontFamily: FontFamily.monoBold, fontSize: FontSize.body, marginBottom: 2 },
   loadGross:   { fontFamily: FontFamily.regular, fontSize: FontSize.caption, color: Colors.textSecondary },
   loadDivider: { height: 1, backgroundColor: Colors.borderSubtle, marginHorizontal: Spacing.cardPad },

@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState, useMemo, useRef } from 'react';
 import {
-  View, Text, StyleSheet, TouchableOpacity, ScrollView, StatusBar, Modal, Animated, Pressable, Alert, Platform,
+  View, StyleSheet, TouchableOpacity, ScrollView, StatusBar, Modal, Animated, Pressable, Alert, Platform,
 } from 'react-native';
+import { Text } from '../ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
@@ -425,6 +426,7 @@ export default function DashboardScreen() {
               format={signedNet}
               style={[styles.weekHeroNet, { color: netColor(d.weekNet) }]}
               duration={800}
+              fit
             />
             <Text style={styles.weekHeroUnit}>{t('dashboard.netPay')}</Text>
 
@@ -564,17 +566,20 @@ export default function DashboardScreen() {
                       onPress={() => openLoad(load.id)}
                     >
                       <View style={styles.loadLeft}>
-                        <View style={styles.loadRouteRow}>
-                          <Text style={styles.loadRoute} numberOfLines={1}>
-                            {load.from.split(',')[0]} → {load.to.split(',')[0]}
-                          </Text>
+                        {/* Lane gets the full line; the status pill sits on the
+                            meta line. Side by side, the pill squeezed the lane to
+                            "Dallas → A…" on 390-pt phones. */}
+                        <Text style={styles.loadRoute} numberOfLines={1}>
+                          {load.from.split(',')[0]} → {load.to.split(',')[0]}
+                        </Text>
+                        <View style={styles.loadMetaRow}>
                           {!!STATUS_PILL_I18N[load.status] && (
                             <View style={styles.statusPill}>
-                              <Text style={styles.statusPillText}>{t(`addLoad.statuses.${STATUS_PILL_I18N[load.status]}`)}</Text>
+                              <Text style={styles.statusPillText} numberOfLines={1}>{t(`addLoad.statuses.${STATUS_PILL_I18N[load.status]}`)}</Text>
                             </View>
                           )}
+                          <Text style={styles.loadMeta} numberOfLines={1}>{fmt(load.miles)} mi · ${load.rpm.toFixed(2)}/mi</Text>
                         </View>
-                        <Text style={styles.loadMeta}>{fmt(load.miles)} mi · ${load.rpm.toFixed(2)}/mi</Text>
                       </View>
                       <View style={styles.loadRight}>
                         <Text style={[styles.loadNet, { color: load.positive ? Colors.primary : Colors.danger }]}>
@@ -741,7 +746,7 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
   heroDivider:   { height: 1, backgroundColor: Colors.borderSubtle, marginBottom: 14 },
   weekMetaRow:   { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 6 },
   weekRpm:       { fontFamily: FontFamily.monoBold, fontSize: FontSize.subtitle, color: Colors.textPrimary, letterSpacing: -0.5 },
-  weekVs:        { fontFamily: FontFamily.monoSemiBold, fontSize: FontSize.label },
+  weekVs:        { fontFamily: FontFamily.monoSemiBold, fontSize: FontSize.label, flexShrink: 1, textAlign: 'right', marginLeft: 8 },
   weekSubMeta:   { fontFamily: FontFamily.monoRegular, fontSize: FontSize.caption, color: Colors.textSecondary },
 
   // Month secondary row — collapsed into the hero card
@@ -802,15 +807,15 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
     paddingVertical: 14, paddingHorizontal: Spacing.cardPad,
   },
   loadLeft:    { flex: 1, marginRight: 12 },
-  loadRouteRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  loadMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   statusPill: {
     backgroundColor: Colors.secondaryDim, borderWidth: 1, borderColor: Colors.secondary + '45',
-    borderRadius: Radius.pill, paddingHorizontal: 7, paddingVertical: 2, marginBottom: 3,
+    borderRadius: Radius.pill, paddingHorizontal: 6, paddingVertical: 1,
   },
   statusPillText: { fontFamily: FontFamily.monoSemiBold, fontSize: 9, color: Colors.secondary, letterSpacing: 0.5 },
   loadRoute:   { fontFamily: FontFamily.monoSemiBold, fontSize: FontSize.body, color: Colors.textPrimary, marginBottom: 3, letterSpacing: -0.3, flexShrink: 1 },
-  loadMeta:    { fontFamily: FontFamily.monoRegular, fontSize: FontSize.caption, color: Colors.textSecondary },
-  loadRight:   { alignItems: 'flex-end' },
+  loadMeta:    { fontFamily: FontFamily.monoRegular, fontSize: FontSize.caption, color: Colors.textSecondary, flexShrink: 1 },
+  loadRight:   { alignItems: 'flex-end', flexShrink: 0 },
   loadNet:     { fontFamily: FontFamily.monoBold, fontSize: FontSize.body, marginBottom: 2 },
   loadGross:   { fontFamily: FontFamily.monoRegular, fontSize: FontSize.caption, color: Colors.textSecondary },
   loadDivider: { height: 1, backgroundColor: Colors.borderSubtle, marginHorizontal: Spacing.cardPad },

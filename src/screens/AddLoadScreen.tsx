@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet,
-  ScrollView, KeyboardAvoidingView, Platform, Modal, Pressable,
-  ActivityIndicator, Switch, Alert, Image,
+  View, TouchableOpacity, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Modal, Pressable, ActivityIndicator, Switch, Alert, Image,
 } from 'react-native';
+import { Text, TextInput } from '../ui/Text';
 import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -1084,7 +1083,7 @@ export default function AddLoadScreen({ onClose, onSaved, onFirstLoad, prefill }
                   onPress={() => setStatus(s)}
                   activeOpacity={0.8}
                 >
-                  <Text style={[styles.statusSegText, sel && styles.statusSegTextActive]} numberOfLines={1}>
+                  <Text style={[styles.statusSegText, sel && styles.statusSegTextActive]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
                     {t(`addLoad.statuses.${STATUS_I18N[s]}`)}
                   </Text>
                 </TouchableOpacity>

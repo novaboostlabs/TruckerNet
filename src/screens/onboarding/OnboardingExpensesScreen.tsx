@@ -1,8 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet,
-  ScrollView, KeyboardAvoidingView, Platform, Modal, Pressable, Alert,
+  View, TouchableOpacity, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Modal, Pressable, Alert,
 } from 'react-native';
+import { Text, TextInput } from '../../ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
@@ -497,8 +497,10 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   labelTextWrap: { flex: 1 },
-  fixedLabel:    { fontFamily: FontFamily.semiBold, fontSize: FontSize.body, color: Colors.textPrimary },
-  fixedLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  // Shrink + wrap: "Truck / Finance Payment" + the REQUIRED badge overflowed the
+  // card on 375–390 pt phones (and on every phone in Spanish).
+  fixedLabel:    { fontFamily: FontFamily.semiBold, fontSize: FontSize.body, color: Colors.textPrimary, flexShrink: 1 },
+  fixedLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   requiredBadge: {
     backgroundColor: Colors.primaryDim, borderWidth: 1, borderColor: Colors.primaryMid,
     borderRadius: Radius.pill, paddingHorizontal: 7, paddingVertical: 2,

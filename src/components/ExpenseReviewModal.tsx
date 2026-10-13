@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, Modal, Pressable, ScrollView,
+  View, TouchableOpacity, StyleSheet, Modal, Pressable, ScrollView,
 } from 'react-native';
+import { Text } from '../ui/Text';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { FontFamily, FontSize, Radius, Spacing, ThemeColors, sectionLabel } from '../theme/theme';
@@ -70,7 +71,9 @@ export default function ExpenseReviewModal({ visible, onClose, onGoToExpenses }:
   }
 
   return (
-    <Modal visible={visible} transparent animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    // No `transparent`: with it, iOS ignores pageSheet and presents full-screen,
+    // so the header and close button drew under the status bar / Dynamic Island.
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <View style={styles.sheet}>
         <View style={styles.handle} />
 

@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet,
-  ScrollView, KeyboardAvoidingView, Platform, Modal, Pressable, Alert,
+  View, TouchableOpacity, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Modal, Pressable, Alert,
 } from 'react-native';
+import { Text, TextInput } from '../ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
@@ -580,7 +580,7 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
   },
   taxRateRow:   { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, gap: 10 },
   taxRateLabel: { fontFamily: FontFamily.monoSemiBold, fontSize: 10, color: Colors.labelColor, letterSpacing: 1.2 },
-  taxChips:     { flexDirection: 'row', gap: 6 },
+  taxChips:     { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   taxChip: {
     paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.pill,
     backgroundColor: Colors.surfaceHigh, borderWidth: 1, borderColor: Colors.border,

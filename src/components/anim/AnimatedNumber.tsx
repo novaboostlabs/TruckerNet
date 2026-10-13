@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Text, TextStyle, StyleProp } from 'react-native';
+import { Animated, Easing, TextStyle, StyleProp } from 'react-native';
+import { Text, MAX_INPUT_FONT_SCALE } from '../../ui/Text';
 
 interface Props {
   /** Target numeric value to animate to. */
@@ -20,6 +21,11 @@ interface Props {
   /** Skip the animation and render the final value immediately. */
   immediate?: boolean;
   numberOfLines?: number;
+  /**
+   * Hero figure in a fixed-width card: keep it on one line and shrink it to
+   * fit instead of wrapping ("+$12,3" / "45") on narrower phones.
+   */
+  fit?: boolean;
 }
 
 /**
@@ -33,7 +39,7 @@ interface Props {
  * "settling on the real number."
  */
 export default function AnimatedNumber({
-  value, format, style, duration = 900, delay = 0, from, immediate = false, numberOfLines,
+  value, format, style, duration = 900, delay = 0, from, immediate = false, numberOfLines, fit = false,
 }: Props) {
   const initial = from ?? value;
   const anim = useRef(new Animated.Value(initial)).current;
@@ -58,5 +64,17 @@ export default function AnimatedNumber({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, immediate]);
 
-  return <Text style={style} numberOfLines={numberOfLines}>{display}</Text>;
+  return fit ? (
+    <Text
+      style={style}
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      minimumFontScale={0.55}
+      maxFontSizeMultiplier={MAX_INPUT_FONT_SCALE}
+    >
+      {display}
+    </Text>
+  ) : (
+    <Text style={style} numberOfLines={numberOfLines}>{display}</Text>
+  );
 }

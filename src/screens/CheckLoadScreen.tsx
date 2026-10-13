@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet,
-  ScrollView, KeyboardAvoidingView, Platform, Switch, Modal, Pressable, ActivityIndicator,
+  View, TouchableOpacity, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Switch, Modal, Pressable, ActivityIndicator,
 } from 'react-native';
+import { Text, TextInput } from '../ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
@@ -263,7 +263,7 @@ export default function CheckLoadScreen({ onClose, onLogLoad }: Props) {
 
         {/* Header */}
         <View style={styles.header}>
-          <View>
+          <View style={styles.headerText}>
             <Text style={styles.eyebrow}>{t('checkLoad.title').toUpperCase()}</Text>
             <Text style={styles.title}>{t('checkLoad.subtitle')}</Text>
             <AccentRule style={{ marginTop: 8 }} />
@@ -436,7 +436,13 @@ export default function CheckLoadScreen({ onClose, onLogLoad }: Props) {
               </View>
 
               <Text style={styles.netLabel}>{t('checkLoad.result.netPay')}</Text>
-              <Text style={[styles.netValue, { color: netPay >= 0 ? Colors.primary : Colors.danger }]}>
+              <Text
+                style={[styles.netValue, { color: netPay >= 0 ? Colors.primary : Colors.danger }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.55}
+                maxFontSizeMultiplier={1.2}
+              >
                 {netPay < 0 ? '-' : ''}${money(Math.abs(netPay))}
               </Text>
 
@@ -642,7 +648,10 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
     paddingHorizontal: Spacing.screenH, paddingTop: 12, paddingBottom: 16,
   },
   eyebrow: { ...sectionLabel(Colors), fontFamily: FontFamily.monoSemiBold, marginBottom: 4 },
-  title:   { fontFamily: FontFamily.monoBold, fontSize: FontSize.subtitle, color: Colors.textPrimary, maxWidth: 260, letterSpacing: -0.4 },
+  // flex:1 (not a fixed maxWidth) so the title wraps before the close button
+  // instead of running under it on narrow / zoomed screens.
+  headerText: { flex: 1, marginRight: 12 },
+  title:   { fontFamily: FontFamily.monoBold, fontSize: FontSize.subtitle, color: Colors.textPrimary, letterSpacing: -0.4 },
   closeBtn: {
     width: 38, height: 38, borderRadius: Radius.sm,
     backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border,
@@ -730,7 +739,7 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start',
     borderRadius: Radius.pill, paddingHorizontal: 12, paddingVertical: 7,
   },
-  deltaText: { fontFamily: FontFamily.monoSemiBold, fontSize: FontSize.label },
+  deltaText: { fontFamily: FontFamily.monoSemiBold, fontSize: FontSize.label, flexShrink: 1 },
   verdictCtx: {
     fontFamily: FontFamily.monoRegular, fontSize: FontSize.caption,
     color: Colors.textSecondary, marginTop: 8, letterSpacing: 0.2,
@@ -751,7 +760,7 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
     marginTop: 16, paddingTop: 14, borderTopWidth: 1, borderTopColor: Colors.borderSubtle,
   },
   fairLabel: { fontFamily: FontFamily.regular, fontSize: FontSize.label, color: Colors.textSecondary, flex: 1, marginRight: 12 },
-  fairValue: { fontFamily: FontFamily.monoSemiBold, fontSize: FontSize.body, color: Colors.textPrimary },
+  fairValue: { fontFamily: FontFamily.monoSemiBold, fontSize: FontSize.body, color: Colors.textPrimary, flexShrink: 1, textAlign: 'right' },
 
   communityRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 8 },
   communityText: { fontFamily: FontFamily.monoRegular, fontSize: FontSize.caption, color: Colors.primary },

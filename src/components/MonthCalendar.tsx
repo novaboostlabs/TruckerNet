@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from '../ui/Text';
 import { Colors, FontFamily, FontSize, Radius, ThemeColors, sectionLabel } from '../theme/theme';
 import { useTheme } from '../theme/ThemeContext';
 import { MarksByDate } from './dayMarks';
@@ -112,7 +113,9 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
   wrap: { paddingVertical: 8 },
 
   headerRow: { flexDirection: 'row', marginBottom: 4 },
-  headerCell: { width: CELL_SIZE, alignItems: 'center', paddingVertical: 6 },
+  // flex:1 cells: 7 × 44 pt fixed cells (308 pt) clipped Saturday on 375-pt and
+  // Display-Zoom phones. Cells now share the row width.
+  headerCell: { flex: 1, alignItems: 'center', paddingVertical: 6 },
   headerText: {
     fontFamily: FontFamily.medium,
     fontSize:   FontSize.caption,
@@ -123,7 +126,7 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
   weekRow: { flexDirection: 'row', marginBottom: 2 },
 
   cell: {
-    width:          CELL_SIZE,
+    flex:           1,
     height:         CELL_SIZE + 10,
     alignItems:     'center',
     justifyContent: 'center',

@@ -1,8 +1,8 @@
 import React, { useRef, useState, useMemo } from 'react';
 import {
-  View, Text, StyleSheet, TouchableOpacity, ScrollView,
-  Dimensions, NativeSyntheticEvent, NativeScrollEvent,
+  View, StyleSheet, TouchableOpacity, ScrollView, NativeSyntheticEvent, NativeScrollEvent, useWindowDimensions,
 } from 'react-native';
+import { Text } from '../../ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
@@ -24,15 +24,29 @@ interface Props {
   onDone?:      () => void;
 }
 
-const { width: SCREEN_W } = Dimensions.get('window');
 const SLIDE_COUNT = 4;
+
+// Laid out originally for a 430×932 Pro Max: on an iPhone 13/15 (844–852 pt,
+// ~760 usable) or an SE (667) the slides were taller than the space between
+// the top bar and the footer, and clipped top AND bottom (no vertical scroll).
+// Every slide now scrolls, and anything shorter than a Plus/Pro Max gets a
+// tighter layout so it fits without scrolling in the common case.
+const COMPACT_MAX_HEIGHT = 900;
 
 export default function WalkthroughScreen({ onSignUp, onSignIn, onDone }: Props) {
   const { t } = useTranslation();
   const { colors: Colors } = useTheme();
-  const styles = useMemo(() => makeStyles(Colors), [Colors]);
+  // Live window size (not a module-load snapshot) — Display Zoom, split view
+  // and rotation all change it.
+  const { width: SCREEN_W, height: SCREEN_H } = useWindowDimensions();
+  const compact = SCREEN_H < COMPACT_MAX_HEIGHT;
+  const styles = useMemo(() => makeStyles(Colors, compact), [Colors, compact]);
   const scrollRef = useRef<ScrollView>(null);
   const [index, setIndex] = useState(0);
+  // Each slide is a vertical ScrollView inside the horizontal pager, so it
+  // needs the pager's real height — flex:1 there sizes WIDTH, not height, and
+  // the slide would grow to its content (never scrolling, just clipping).
+  const [pagerH, setPagerH] = useState(0);
   // Slides play their staggered entrance the first time they become active, then
   // stay static — so swiping back and forth never re-flashes content.
   const [seen, setSeen] = useState<Set<number>>(() => new Set([0]));
@@ -79,26 +93,39 @@ export default function WalkthroughScreen({ onSignUp, onSignIn, onDone }: Props)
         onScroll={onScroll}
         scrollEventThrottle={16}
         style={styles.pager}
+        onLayout={(e) => setPagerH(e.nativeEvent.layout.height)}
       >
         <Slide
+          width={SCREEN_W}
+          height={pagerH}
+          compact={compact}
           entered={seen.has(0)}
           headline={t('walkthrough.s1.headline')}
           sub={t('walkthrough.s1.sub')}
           mock={<HowItWorksMock t={t} />}
         />
         <Slide
+          width={SCREEN_W}
+          height={pagerH}
+          compact={compact}
           entered={seen.has(1)}
           headline={t('walkthrough.s2.headline')}
           sub={t('walkthrough.s2.sub')}
           mock={<CheckLoadMock t={t} />}
         />
         <Slide
+          width={SCREEN_W}
+          height={pagerH}
+          compact={compact}
           entered={seen.has(2)}
           headline={t('walkthrough.s3.headline')}
           sub={t('walkthrough.s3.sub')}
           mock={<FairMarketMock t={t} />}
         />
         <Slide
+          width={SCREEN_W}
+          height={pagerH}
+          compact={compact}
           entered={seen.has(3)}
           headline={t('walkthrough.s4.headline')}
           sub={t('walkthrough.s4.sub')}
@@ -148,23 +175,32 @@ export default function WalkthroughScreen({ onSignUp, onSignIn, onDone }: Props)
 
 // ── Slide shell ───────────────────────────────────────────────────────────────
 
-function Slide({ headline, sub, mock, entered }: { headline: string; sub: string; mock: React.ReactNode; entered: boolean }) {
+function Slide({ headline, sub, mock, entered, width, height, compact }: {
+  headline: string; sub: string; mock: React.ReactNode; entered: boolean; width: number; height: number; compact: boolean;
+}) {
   const { colors: Colors } = useTheme();
-  const styles = useMemo(() => makeStyles(Colors), [Colors]);
+  const styles = useMemo(() => makeStyles(Colors, compact), [Colors, compact]);
 
   // Until the slide has been reached, hold its content hidden so it can stagger
   // in on arrival (mock → headline → rule → sub). Once entered it stays put.
   if (!entered) {
-    return <View style={styles.slide} />;
+    return <View style={{ width, height: height || undefined }} />;
   }
 
+  // Vertical scroll inside the horizontal pager: centered when it fits,
+  // scrollable (instead of clipped) when it doesn't.
   return (
-    <View style={styles.slide}>
+    <ScrollView
+      style={{ width, height: height || undefined }}
+      contentContainerStyle={styles.slideContent}
+      showsVerticalScrollIndicator={false}
+      nestedScrollEnabled
+    >
       <FadeInSlide delay={40}  offsetY={18} style={styles.mockWrap}>{mock}</FadeInSlide>
       <FadeInSlide delay={160}><Text style={styles.headline}>{headline}</Text></FadeInSlide>
-      <FadeInSlide delay={230}><AccentRule style={{ marginBottom: 14 }} /></FadeInSlide>
+      <FadeInSlide delay={230}><AccentRule style={{ marginBottom: compact ? 10 : 14 }} /></FadeInSlide>
       <FadeInSlide delay={300}><Text style={styles.sub}>{sub}</Text></FadeInSlide>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -177,7 +213,8 @@ const LANE_FAIR    = { from: 'Chicago, IL',         to: 'Dallas, TX' };
 
 function RouteLabel({ from, to }: { from: string; to: string }) {
   const { colors: Colors } = useTheme();
-  const styles = useMemo(() => makeStyles(Colors), [Colors]);
+  const compactH = useWindowDimensions().height < COMPACT_MAX_HEIGHT;
+  const styles = useMemo(() => makeStyles(Colors, compactH), [Colors, compactH]);
   return (
     <View style={styles.routeRow}>
       <Ionicons name="navigate" size={13} color={Colors.textSecondary} />
@@ -199,7 +236,8 @@ const EXPENSE_CHIPS: { icon: React.ComponentProps<typeof Ionicons>['name']; key:
 
 function HowItWorksMock({ t }: { t: T }) {
   const { colors: Colors } = useTheme();
-  const styles = useMemo(() => makeStyles(Colors), [Colors]);
+  const compactH = useWindowDimensions().height < COMPACT_MAX_HEIGHT;
+  const styles = useMemo(() => makeStyles(Colors, compactH), [Colors, compactH]);
   return (
     <View style={styles.flowCard}>
       {/* Step 1 — costs */}
@@ -256,7 +294,8 @@ function HowItWorksMock({ t }: { t: T }) {
 
 function CheckLoadMock({ t }: { t: T }) {
   const { colors: Colors } = useTheme();
-  const styles = useMemo(() => makeStyles(Colors), [Colors]);
+  const compactH = useWindowDimensions().height < COMPACT_MAX_HEIGHT;
+  const styles = useMemo(() => makeStyles(Colors, compactH), [Colors, compactH]);
   return (
     <View style={[styles.resultCard, { borderColor: Colors.primary }]}>
       <RouteLabel {...LANE_CHECK} />
@@ -297,7 +336,8 @@ function CheckLoadMock({ t }: { t: T }) {
 
 function FairMarketMock({ t }: { t: T }) {
   const { colors: Colors } = useTheme();
-  const styles = useMemo(() => makeStyles(Colors), [Colors]);
+  const compactH = useWindowDimensions().height < COMPACT_MAX_HEIGHT;
+  const styles = useMemo(() => makeStyles(Colors, compactH), [Colors, compactH]);
   return (
     <View style={styles.fairCard}>
       <RouteLabel {...LANE_FAIR} />
@@ -335,7 +375,8 @@ const IFTA_ROWS = [
 
 function IFTAMock({ t }: { t: T }) {
   const { colors: Colors } = useTheme();
-  const styles = useMemo(() => makeStyles(Colors), [Colors]);
+  const compactH = useWindowDimensions().height < COMPACT_MAX_HEIGHT;
+  const styles = useMemo(() => makeStyles(Colors, compactH), [Colors, compactH]);
   return (
     <View style={styles.iftaCard}>
       <View style={styles.iftaHeaderRow}>
@@ -360,7 +401,7 @@ function IFTAMock({ t }: { t: T }) {
   );
 }
 
-const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
+const makeStyles = (Colors: ThemeColors, compact = false) => StyleSheet.create({
   safe:  { flex: 1, backgroundColor: Colors.background },
   pager: { flex: 1 },
 
@@ -371,16 +412,16 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
   brandMark: { fontFamily: FontFamily.monoSemiBold, fontSize: 12, color: Colors.labelColor, letterSpacing: 1.6 },
   skip: { fontFamily: FontFamily.monoRegular, fontSize: FontSize.label, color: Colors.textSecondary, letterSpacing: 0.5 },
 
-  slide: {
-    width: SCREEN_W,
-    paddingHorizontal: Spacing.screenH,
+  slideContent: {
+    flexGrow: 1,
     justifyContent: 'center',
-    flex: 1,
+    paddingHorizontal: Spacing.screenH,
+    paddingVertical: compact ? 8 : 0,
   },
-  mockWrap: { marginBottom: 40, alignItems: 'stretch' },
+  mockWrap: { marginBottom: compact ? 18 : 40, alignItems: 'stretch' },
   headline: {
-    fontFamily: FontFamily.monoBold, fontSize: FontSize.title, color: Colors.textPrimary,
-    lineHeight: 36, marginBottom: 12, letterSpacing: -0.6, alignSelf: 'flex-start',
+    fontFamily: FontFamily.monoBold, fontSize: compact ? 23 : FontSize.title, color: Colors.textPrimary,
+    lineHeight: compact ? 30 : 36, marginBottom: compact ? 8 : 12, letterSpacing: -0.6, alignSelf: 'flex-start',
   },
   sub: {
     fontFamily: FontFamily.regular, fontSize: FontSize.body, color: Colors.textSecondary,
@@ -388,7 +429,7 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
   },
 
   // Dots
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: 7, paddingVertical: 20 },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 7, paddingVertical: compact ? 12 : 20 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: Colors.surfaceHigh },
   dotActive: { backgroundColor: Colors.primary, width: 22 },
 
@@ -396,7 +437,7 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
   footer: { paddingHorizontal: Spacing.screenH, paddingBottom: 12 },
   punchline: {
     fontFamily: FontFamily.bold, fontSize: FontSize.subtitle, color: Colors.textPrimary,
-    textAlign: 'center', lineHeight: 26, marginBottom: 16, letterSpacing: -0.3,
+    textAlign: 'center', lineHeight: 26, marginBottom: compact ? 10 : 16, letterSpacing: -0.3,
   },
   primaryBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
@@ -423,7 +464,7 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
   flowBadgeNum: { fontFamily: FontFamily.monoBold, fontSize: FontSize.label, color: Colors.primary },
   flowBody: { flex: 1, paddingTop: 2 },
   flowLabel: { fontFamily: FontFamily.monoSemiBold, fontSize: FontSize.caption, color: Colors.labelColor, letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 8 },
-  flowConnector: { width: 1, height: 22, backgroundColor: Colors.border, marginLeft: 14, marginVertical: 2 },
+  flowConnector: { width: 1, height: compact ? 10 : 22, backgroundColor: Colors.border, marginLeft: 14, marginVertical: 2 },
 
   // Sample-lane route label (shared across slides)
   routeRow:  { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -498,7 +539,7 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
     backgroundColor: Colors.surfaceHigh,
   },
   iftaHeader: { ...sectionLabel(Colors), fontFamily: FontFamily.monoSemiBold, fontSize: 10, marginBottom: 0 },
-  iftaRow:    { flexDirection: 'row', paddingHorizontal: Spacing.cardPad, paddingVertical: 14, alignItems: 'center' },
+  iftaRow:    { flexDirection: 'row', paddingHorizontal: Spacing.cardPad, paddingVertical: compact ? 9 : 14, alignItems: 'center' },
   iftaRowBorder: { borderBottomWidth: 1, borderBottomColor: Colors.borderSubtle },
   iftaState:  { fontFamily: FontFamily.monoBold, fontSize: FontSize.body, color: Colors.textPrimary },
   iftaCell:   { fontFamily: FontFamily.monoRegular, fontSize: FontSize.body, color: Colors.textPrimary },

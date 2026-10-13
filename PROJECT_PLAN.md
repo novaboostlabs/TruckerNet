@@ -1778,6 +1778,58 @@ modules, app.json, permissions) still need a full `eas build`.
 
 ## 6. Work Log (newest first)
 
+### 2026-10-13 — Layout fixes for iPhone 13/15 and smaller screens (user-reported)
+
+**Report:** screens cut off / look different on iPhone 13 and 15 vs the founder's phone.
+**Root cause:** the app was laid out for a 430×932 Pro Max. An iPhone 13/15 is 390–393 pt
+wide and only ~760 pt tall once the notch + home indicator are removed; an SE is 375×647
+usable; Display Zoom renders a 15 at 320 pt wide. On top of that, nothing capped iOS Text
+Size, so every number/label scaled without limit.
+
+**How it was verified (reusable):** a throwaway QA harness (NOT committed) ran the real app on
+Expo web with the real database (sql.js) seeded with a realistic driver, auth bypassed via
+`?qa`, and Playwright captured every screen top-to-bottom at 320/375/390/393/430 widths and
+real usable heights. Before/after screenshots drove each fix. To rebuild it: alias
+`src/db/sqlite.web.ts` to sql.js (`npm i --no-save sql.js`), gate a seed + fake session on
+`?qa`, and screenshot with Playwright using `/opt/pw-browsers` Chromium.
+
+**Fixed (all JS-only → OTA to 1.1.0):**
+- **Walkthrough (first thing every new user sees):** 3 of 4 slides overflowed on 13/15 and
+  all 4 on SE — the mock card's top and the subtitle were clipped, with no way to scroll.
+  Each slide is now a vertical ScrollView sized to the pager's measured height (flex:1 inside
+  a horizontal pager sizes width, not height — the actual bug), plus a compact layout under
+  900 pt tall. All four slides now fit on 13/15 without scrolling.
+- **Dynamic Type capped app-wide:** new `src/ui/Text.tsx` (Text ×1.3, TextInput ×1.2 —
+  still honours Larger Text, blocks the 2–3× sizes that break fixed rows). All 42 files now
+  import Text/TextInput from there (React 19 ignores defaultProps, so a wrapper is the only
+  reliable default). `test/conventions.test.ts` fails if anyone imports Text from
+  react-native again. Tab labels pinned at 1×.
+- **Truncated lanes:** Dashboard + History rows cut lanes to "Dallas → A…" because the
+  status pill shared the line — pill moved to the meta line. Load Detail title (3 header
+  buttons) cut to "Atlanta → Cha…" even on Pro Max — now wraps to 2 lines; its date no
+  longer squeezes into a 4-line column beside the badges.
+- **Hero numbers** (Dashboard week net, goal card, Check Load net, Load Detail net/gross,
+  onboarding break-even): one line + shrink-to-fit (`AnimatedNumber fit`) instead of wrapping.
+- **Rows that overflowed:** Check Load header (fixed maxWidth ran under the close button),
+  break-even delta pill, fair-market value; Dashboard "vs break-even" note; onboarding
+  "Truck / Finance Payment" + REQUIRED badge (off-card in Spanish); paywall trial note +
+  trust strip; Expenses tax chips; Add Load status segments.
+- **Fixed widths:** calendar used 7×44 pt cells (Saturday clipped at ≤375 pt) → flex
+  cells; share card 320 pt → fits the screen; analytics chart 2 pt too wide.
+- **Safe areas:** tab bar was a fixed 82 pt (48 pt left for a ~54 pt icon+label on Face ID
+  phones, 30 pt wasted on SE) → 60 + bottom inset; Expense Review sheet drew under the status
+  bar (`transparent` forced full-screen) → real page sheet; Fuel Entry Save sat in the
+  home-indicator zone → bottom safe edge.
+
+**Not changed — needs a device to verify:** keyboard handling in the page-sheet forms (Check
+Load, Add Load, Add Expense, Fuel Entry, Settings). The audit found `KeyboardAvoidingView`
+under-measures inside iOS page sheets (~57 pt on a 13), which can leave the bottom of a form
+under the keyboard. Proposed fix: `automaticallyAdjustKeyboardInsets` on each form's
+ScrollView. Not shipped blind — test on a 13/15 with the keyboard up first.
+
+**Device QA before `eas update`:** walkthrough on a 13/15/SE; Settings → Display → Text Size
+at the largest non-accessibility step; Display Zoom on; Spanish. tsc clean, 50 tests pass.
+
 ### 2026-10-07 (later) — Deadhead to pickup is now costed + merged to main
 
 User confirmed **1.1.0 / build 13 is LIVE**, asked to merge to `main` (done — fast-forward)

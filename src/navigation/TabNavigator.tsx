@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Text } from '../ui/Text';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { FontFamily, FontSize, ThemeColors } from '../theme/theme';
 import { useTheme } from '../theme/ThemeContext';
@@ -58,7 +60,8 @@ function TabIcon({
       </View>
 
       {/* Label */}
-      <Text style={[styles.tabLabel, focused && styles.tabLabelActive]}>
+      {/* Fixed-size tab cell: never scale past the design size or truncate. */}
+      <Text style={[styles.tabLabel, focused && styles.tabLabelActive]} numberOfLines={1} maxFontSizeMultiplier={1}>
         {label}
       </Text>
     </View>
@@ -68,6 +71,15 @@ function TabIcon({
 export default function TabNavigator() {
   const { colors: Colors } = useTheme();
   const styles = useMemo(() => makeStyles(Colors), [Colors]);
+  // The bar's height must include the home-indicator inset: bottom-tabs pads
+  // the bar by insets.bottom INSIDE tabBarStyle.height, so a fixed 82 left
+  // only 48 pt for the ~54 pt icon + label on Face ID iPhones (and wasted
+  // ~30 pt on an SE, which has no inset).
+  const insets = useSafeAreaInsets();
+  const tabBarStyle = useMemo(
+    () => [styles.tabBar, { height: TAB_CONTENT_HEIGHT + insets.bottom }],
+    [styles, insets.bottom],
+  );
   return (
     <Tab.Navigator
       screenOptions={({ route }) => {
@@ -75,7 +87,7 @@ export default function TabNavigator() {
         return {
           headerShown: false,
 
-          tabBarStyle: styles.tabBar,
+          tabBarStyle,
           tabBarShowLabel: false, // We render our own label inside TabIcon
 
           tabBarIcon: ({ focused }) => (
@@ -113,12 +125,14 @@ export default function TabNavigator() {
   );
 }
 
+/** Icon (6 + 32 + 3) + label (~13) + breathing room. */
+const TAB_CONTENT_HEIGHT = 60;
+
 const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
   tabBar: {
     backgroundColor: Colors.chrome,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
-    height: 82,
     // Shadow above tab bar
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -4 },

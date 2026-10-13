@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Animated, ScrollView } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Animated, ScrollView } from 'react-native';
+import { Text } from '../../ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
@@ -95,6 +96,7 @@ export default function OnboardingResultScreen({ onComplete, onBack }: Props) {
                 style={styles.rateNumber}
                 delay={350}
                 duration={950}
+                fit
               />
             ) : (
               <Text style={styles.rateNumber}>$—.———</Text>
@@ -184,7 +186,7 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
 
   rateCard: {
     backgroundColor: Colors.surface, borderWidth: 2, borderColor: Colors.primary,
-    borderRadius: Radius.md, paddingVertical: 28, paddingHorizontal: 48,
+    borderRadius: Radius.md, paddingVertical: 28, paddingHorizontal: 24,
     alignItems: 'center', marginBottom: 16, width: '100%',
     shadowColor: Colors.primary, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.25, shadowRadius: 16, elevation: 10,
   },

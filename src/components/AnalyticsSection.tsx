@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
+import { Text } from '../ui/Text';
 import Svg, { Rect, Line, Text as SvgText, G } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +11,9 @@ import { WeekTrendPoint, CostBreakdown } from '../db/database';
 const SCREEN_W = Dimensions.get('window').width;
 const CARD_W   = SCREEN_W - Spacing.screenH * 2;
 const CHART_PAD = 16;
-const BAR_CHART_W = CARD_W - CHART_PAD * 2;
+// −2 for the card's 1-pt borders: without it the chart ran 2 pt wide and its
+// right edge was clipped by the card's overflow:hidden.
+const BAR_CHART_W = CARD_W - CHART_PAD * 2 - 2;
 
 // ── Net Pay Trend (12-week bar chart) ────────────────────────────────────────
 

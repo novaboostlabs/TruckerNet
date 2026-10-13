@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Modal, TouchableOpacity, ActivityIndicator, Switch } from 'react-native';
+import { View, StyleSheet, Modal, TouchableOpacity, ActivityIndicator, Switch, useWindowDimensions } from 'react-native';
+import { Text } from '../ui/Text';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Defs, Pattern, Rect, Line } from 'react-native-svg';
 import { captureRef } from 'react-native-view-shot';
@@ -55,6 +56,9 @@ function money(n: number): string {
  * this makes the screenshot beautiful and self-attributing.
  */
 export default function ShareLoadCard({ visible, onClose, data }: Props) {
+  // 320 pt card + backdrop padding didn't fit a Display-Zoom (320 pt) screen.
+  const { width: winW } = useWindowDimensions();
+  const cardW = Math.min(CARD_W, winW - 48);
   const { colors: Colors } = useTheme();
   const styles = useMemo(() => makeStyles(Colors), [Colors]);
   const { t } = useTranslation();
@@ -92,7 +96,7 @@ export default function ShareLoadCard({ visible, onClose, data }: Props) {
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
       <View style={styles.backdrop}>
         {/* ── The capture target ── */}
-        <View ref={cardRef} collapsable={false} style={[cardStyles.card, { borderColor: verdictColor }]}>
+        <View ref={cardRef} collapsable={false} style={[cardStyles.card, { borderColor: verdictColor, width: cardW }]}>
           {/* Grid motif sized to the card */}
           <View style={StyleSheet.absoluteFill} pointerEvents="none">
             <Svg width="100%" height="100%">
@@ -154,7 +158,7 @@ export default function ShareLoadCard({ visible, onClose, data }: Props) {
         </View>
 
         {/* ── Actions ── */}
-        <View style={styles.actions}>
+        <View style={[styles.actions, { width: cardW }]}>
           {/* Privacy toggle — mask the dollar amounts before sharing */}
           <View style={styles.privacyRow}>
             <Ionicons name="eye-off-outline" size={16} color="#CCCCCC" />

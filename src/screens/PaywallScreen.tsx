@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, ScrollView, Alert, Linking,
+  View, TouchableOpacity, StyleSheet, ScrollView, Alert, Linking,
 } from 'react-native';
+import { Text } from '../ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
@@ -566,7 +567,7 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6, marginBottom: 20,
   },
   trialNoteText: {
-    fontFamily: FontFamily.medium, fontSize: FontSize.label, color: Colors.primary,
+    fontFamily: FontFamily.medium, fontSize: FontSize.label, color: Colors.primary, flexShrink: 1,
   },
 
   // CTA
@@ -588,6 +589,7 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
   // Trust strip
   trustStrip: {
     flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, marginBottom: 4,
+    flexWrap: 'wrap', justifyContent: 'center',
   },
   trustItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   trustText: {
