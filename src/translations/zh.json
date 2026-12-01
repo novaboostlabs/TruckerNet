@@ -982,5 +982,12 @@
     "linkSuggestion": "{{miles}} 英里 · 你最近的一次货运",
     "linkHintOn": "此支出将减少该货运的净利润。",
     "linkHintOff": "不勾选则改为减少本周和本月。"
+  },
+  "tabs": {
+    "home": "首页",
+    "fuel": "燃油",
+    "ifta": "IFTA",
+    "expenses": "支出",
+    "history": "历史"
   }
 }

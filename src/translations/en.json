@@ -982,5 +982,12 @@
     "linkSuggestion": "{{miles}} mi · your most recent load",
     "linkHintOn": "This expense will reduce that load's net profit.",
     "linkHintOff": "Leave unchecked to reduce this week & month instead."
+  },
+  "tabs": {
+    "home": "Home",
+    "fuel": "Fuel",
+    "ifta": "IFTA",
+    "expenses": "Expenses",
+    "history": "History"
   }
 }

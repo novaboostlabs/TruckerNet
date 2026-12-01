@@ -5,6 +5,7 @@ import { clearAllUserData } from '../db/database';
 import { pushAll } from '../lib/sync';
 import { identify, reset } from '../lib/analytics';
 import { recordAuthEvent } from '../lib/authDiagnostics';
+import { qaSignedIn } from '../qa/harness';
 
 interface AuthContextValue {
   session: Session | null;
@@ -30,6 +31,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Layout-sweep web build only (src/qa/harness.ts — never native or store
+    // builds): a fixed signed-in user so every in-app screen can be measured.
+    if (qaSignedIn()) {
+      const u = { id: 'qa-user', email: 'qa@truckernet.app' } as User;
+      setSession({ user: u } as Session); setUser(u); setLoading(false);
+      return;
+    }
     supabase.auth.getSession()
       .then(({ data: { session } }) => {
         setSession(session);

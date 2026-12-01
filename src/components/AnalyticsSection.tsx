@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { Text } from '../ui/Text';
 import Svg, { Rect, Line, Text as SvgText, G } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,12 +8,15 @@ import { FontFamily, FontSize, Spacing, Radius, ThemeColors, sectionLabel } from
 import { useTheme } from '../theme/ThemeContext';
 import { WeekTrendPoint, CostBreakdown } from '../db/database';
 
-const SCREEN_W = Dimensions.get('window').width;
-const CARD_W   = SCREEN_W - Spacing.screenH * 2;
 const CHART_PAD = 16;
-// −2 for the card's 1-pt borders: without it the chart ran 2 pt wide and its
-// right edge was clipped by the card's overflow:hidden.
-const BAR_CHART_W = CARD_W - CHART_PAD * 2 - 2;
+
+/** Chart width for the CURRENT window (screen padding, card padding, and the
+ *  card's 1-pt borders taken out). Read live, not once at module load, so it
+ *  follows Display Zoom / split view / rotation instead of going stale. */
+function useChartWidth(): number {
+  const { width } = useWindowDimensions();
+  return Math.max(120, width - Spacing.screenH * 2 - CHART_PAD * 2 - 2);
+}
 
 // ── Net Pay Trend (12-week bar chart) ────────────────────────────────────────
 
@@ -24,6 +27,7 @@ const BAR_GAP     = 3;
 
 function NetPayTrendChart({ data }: { data: WeekTrendPoint[] }) {
   const { colors: Colors } = useTheme();
+  const BAR_CHART_W = useChartWidth();
   if (data.length === 0) return null;
 
   const n    = data.length;
@@ -83,6 +87,7 @@ function CostBreakdownChart({ breakdown }: { breakdown: CostBreakdown }) {
   const { colors: Colors } = useTheme();
   const styles = useMemo(() => makeStyles(Colors), [Colors]);
   const BREAKDOWN_SEGMENTS = breakdownSegments(Colors);
+  const BAR_CHART_W = useChartWidth();
   const { fuel, fixed, expenses, net, gross } = breakdown;
 
   if (gross <= 0) {
@@ -169,6 +174,7 @@ export default function AnalyticsSection({ trend, breakdown, isPro, onUpgrade }:
   const { t } = useTranslation();
   const { colors: Colors } = useTheme();
   const styles = useMemo(() => makeStyles(Colors), [Colors]);
+  const chartW = useChartWidth();
 
   // Determine if there's any data at all to decide whether to render
   const hasTrendData = trend.some(w => w.net !== 0 || w.gross !== 0);
@@ -186,7 +192,7 @@ export default function AnalyticsSection({ trend, breakdown, isPro, onUpgrade }:
           {hasTrendData ? (
             <NetPayTrendChart data={trend} />
           ) : (
-            <View style={styles.emptyChart}>
+            <View style={[styles.emptyChart, { width: chartW }]}>
               <Text style={styles.emptyChartText}>{t('analytics.noDataTrend')}</Text>
             </View>
           )}
@@ -239,7 +245,7 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
   chartWrap: { alignItems: 'flex-start' },
 
   emptyChart: {
-    width: BAR_CHART_W, height: 80,
+    height: 80,
     alignItems: 'center', justifyContent: 'center',
   },
   emptyChartText: {

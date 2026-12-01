@@ -45,3 +45,6 @@ yarn-error.*
 .playwright-mcp/
 
 .env.local
+
+# Layout sweep output (npm run qa:layout)
+qa/out/

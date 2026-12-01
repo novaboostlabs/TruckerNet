@@ -982,5 +982,12 @@
     "linkSuggestion": "{{miles}} mi · tu carga más reciente",
     "linkHintOn": "Este gasto reducirá la ganancia neta de esa carga.",
     "linkHintOff": "Déjalo sin marcar para reducir esta semana y mes."
+  },
+  "tabs": {
+    "home": "Inicio",
+    "fuel": "Diésel",
+    "ifta": "IFTA",
+    "expenses": "Gastos",
+    "history": "Historial"
   }
 }

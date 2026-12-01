@@ -13,7 +13,7 @@
 // TextInput are function components), so a wrapper is the only reliable way to
 // set the default. Import Text / TextInput from here, not from 'react-native'.
 import React from 'react';
-import { Text as RNText, TextInput as RNTextInput } from 'react-native';
+import { Platform, Text as RNText, TextInput as RNTextInput } from 'react-native';
 
 /** Default ceiling for body copy and labels. */
 export const MAX_FONT_SCALE = 1.3;
@@ -23,8 +23,17 @@ export const MAX_INPUT_FONT_SCALE = 1.2;
 type TextProps = React.ComponentProps<typeof RNText>;
 type TextInputProps = React.ComponentProps<typeof RNTextInput>;
 
+// adjustsFontSizeToFit shrinks text to fit on iOS/Android but react-native-web
+// doesn't implement it, so in a browser such text shows "…" instead. Mark it
+// (web only) so the layout sweep (qa/layout) knows that truncation is web-only.
+const WEB_FIT_MARK = Platform.OS === 'web' ? { dataSet: { fit: '1' } } : null;
+
 export const Text = ((props: TextProps) => (
-  <RNText maxFontSizeMultiplier={MAX_FONT_SCALE} {...props} />
+  <RNText
+    maxFontSizeMultiplier={MAX_FONT_SCALE}
+    {...(props.adjustsFontSizeToFit ? WEB_FIT_MARK : null)}
+    {...props}
+  />
 )) as unknown as typeof RNText;
 
 // Static members (TextInput.State …) stay reachable through the wrapper.
