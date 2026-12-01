@@ -1778,6 +1778,38 @@ modules, app.json, permissions) still need a full `eas build`.
 
 ## 6. Work Log (newest first)
 
+### 2026-12-01 (later) — Repeatable layout sweep: every screen × every language × 17 phones
+
+User asked for a sweep in every language, made repeatable, across every phone dimension, and
+asked whether code could "just adhere to every screen size". Answer given: no single switch —
+RN layouts are flexbox-responsive already; breakage comes from specific choices (fixed widths,
+one-line labels, non-scrolling screens), so the fix is rules + automated enforcement. Auto-
+scaling libraries were advised against (they shrink text on small phones and fight Dynamic Type).
+
+**`npm run qa:layout`** (qa/layout/, README there): starts the web build with
+`EXPO_PUBLIC_QA_HARNESS=1`, drives all 27 screens/flows in en/es/zh/pa at 17 sizes (every
+distinct iPhone class Display Zoom 320 → 16/17 Pro Max 440 incl. iPhone Air, + 4 common
+Android sizes; usable area after notch/home bar), at every scroll position, 4 parallel workers;
+writes qa/out/<run>/report.md + screenshots; exit 1 on issues. Navigation is driven by the
+translation files. Resize-in-place validated identical to fresh loads (`--fresh`). Full run =
+1,836 checks in ~18 min. Harness (src/qa): in-browser SQLite (sql.js) + seeded driver + sign-in
+skip for `?qa`, gated on the env flag AND Platform.OS === 'web'; web DB imported platform-
+resolved so sql.js never enters native bundles. Guardrail tests (test/conventions.test.ts): no
+`Dimensions.get`, no fixed width/minWidth ≥ 300 in UI, harness only on QA web builds, no build
+profile enables it, seed reachable only from the gated entry.
+
+**Bugs found & fixed:** tab bar labels were hard-coded English in every language (now
+translated, es "Diésel"; cells grow with label); Add Load free-plan counter cut to "Te quedan
+3 de 15 …" on 13/17 phones in Spanish (now 2 lines); Fuel tab "Registrar Recarga" button ran
+off-screen at 320 (header wraps); History "Semana · Mes · Todo el Tiempo" chips ran off-screen
+at 320 (wrap + tighter); analytics chart / grid / splash read window size once at module load
+(now live). Checker false positives fixed: inline wrapped links measured per line box;
+shrink-to-fit text marked `data-fit` on web (browser can't shrink it); rows scrolling under a
+fixed header ignored.
+
+Spotted, not changed: Spanish Fuel screen title is "Gasolina" (gasoline) while the tab says
+"Diésel" — consider "Combustible"/"Diésel" for the title.
+
 ### 2026-12-01 — Automated layout sweep: every screen × 8 iPhone sizes (user-requested)
 
 User asked for Playwright simulations across iPhone sizes to verify nothing is cut off,

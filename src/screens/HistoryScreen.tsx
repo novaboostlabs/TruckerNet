@@ -803,8 +803,10 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
   eyebrow: { ...sectionLabel(Colors), marginBottom: 4 },
   title:   { fontFamily: FontFamily.monoBold, fontSize: FontSize.title, color: Colors.textPrimary },
 
-  filterRow:            { flexDirection: 'row', gap: 8, marginBottom: 14 },
-  filterChip:           { paddingVertical: 9, paddingHorizontal: 18, borderRadius: Radius.pill, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  // Wraps, with tighter chips: "Semana · Mes · Todo el Tiempo" didn't fit side
+  // by side on 320-pt (Display Zoom) screens and ran off the right edge.
+  filterRow:            { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
+  filterChip:           { paddingVertical: 9, paddingHorizontal: 14, borderRadius: Radius.pill, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
   filterChipActive:     { borderColor: Colors.primary, backgroundColor: Colors.primaryDim },
   filterChipText:       { fontFamily: FontFamily.medium, fontSize: FontSize.label, color: Colors.textSecondary },
   filterChipTextActive: { color: Colors.primary, fontFamily: FontFamily.monoSemiBold },

@@ -64,7 +64,9 @@ export default function FreeUsageMeter({ refreshKey, compact = false }: Props) {
           size={14}
           color={accent}
         />
-        <Text style={[styles.compactText, { color: accent }]} numberOfLines={1}>
+        {/* Two lines, not one: "Te quedan 3 de 15 cargas este mes" was cut to
+            "Te quedan 3 de 15 …" on 13 of 17 phones in Spanish. */}
+        <Text style={[styles.compactText, { color: accent }]} numberOfLines={2}>
           {statusText}
         </Text>
         <Text style={styles.compactCta}>{t('freeUsage.upgrade')}</Text>

@@ -147,12 +147,20 @@ module.exports = function auditPage() {
   const boxes = texts.map((el) => ({ el, r: el.getBoundingClientRect() })).filter((b) => onScreenY(b.r) && !inHScroll(b.el));
   const area = (r) => Math.max(0, r.width) * Math.max(0, r.height);
   const inter = (a, b) => ({ width: Math.min(a.right, b.right) - Math.max(a.left, b.left), height: Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) });
+  // Inline text (a link inside a sentence) that wraps has a bounding box
+  // spanning both lines; compare its actual line boxes instead.
+  const lineOverlap = (ea, eb) => {
+    let best = 0;
+    for (const a of ea.getClientRects()) for (const b of eb.getClientRects()) best = Math.max(best, area(inter(a, b)));
+    return best;
+  };
   const seen = new Set();
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
     const A = boxes[i], B = boxes[j];
     if (A.el.contains(B.el) || B.el.contains(A.el)) continue;
     if (cutByScroller(A.el) || cutByScroller(B.el)) continue;
-    const ov = area(inter(A.r, B.r));
+    if (area(inter(A.r, B.r)) <= 30) continue;
+    const ov = lineOverlap(A.el, B.el);
     if (ov > 0.25 * Math.min(area(A.r), area(B.r)) && ov > 30) {
       // Ignore stacked/absolute decorative layers (e.g. a hero number under a "locked" overlay) only if one is nearly transparent.
       const key = label(A.el) + '|' + label(B.el); if (seen.has(key)) continue; seen.add(key);

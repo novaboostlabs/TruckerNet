@@ -305,7 +305,9 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
   scroll:  { flex: 1 },
   content: { paddingHorizontal: Spacing.screenH, paddingBottom: 40 },
 
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', paddingTop: 16, paddingBottom: 24 },
+  // Wraps: on narrow screens (and longer translations — "Registrar Recarga")
+  // the button drops below the title instead of running off the right edge.
+  header: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, paddingTop: 16, paddingBottom: 24 },
   eyebrow: { ...sectionLabel(Colors), marginBottom: 4 },
   title:   { fontFamily: FontFamily.monoBold, fontSize: FontSize.title, color: Colors.textPrimary },
   addBtn:  {
