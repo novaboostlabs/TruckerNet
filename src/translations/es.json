@@ -154,15 +154,15 @@
   "onboarding": {
     "step": "Paso {{current}} de {{total}}",
     "fuel": {
-      "title": "¿Cuánto gastas en gasolina por semana?",
+      "title": "¿Cuánto gastas en diésel por semana?",
       "subtitle": "Una estimación está bien — puedes actualizarlo en cualquier momento.",
-      "label": "GASTO SEMANAL EN GASOLINA",
+      "label": "GASTO SEMANAL EN DIÉSEL",
       "placeholder": "600",
       "hint": "Piensa en tus últimas recargas",
       "perWeek": "/ semana",
       "estMonthly": "COMBUSTIBLE MENSUAL ESTIMADO",
       "perMo": "/ mes",
-      "reviewTitle": "Revisa tu gasto en gasolina"
+      "reviewTitle": "Revisa tu gasto en diésel"
     },
     "expenses": {
       "title": "¿Cuáles son tus gastos mensuales?",
@@ -240,9 +240,9 @@
       "title": "Tu tasa de equilibrio",
       "subtitle": "Acepta cargas que paguen MÁS que esto para obtener ganancias.",
       "explanation": "Así lo calculamos:",
-      "formula": "({{fuel}} gasolina + {{fixed}} gastos fijos) ÷ {{miles}} millas mensuales",
+      "formula": "({{fuel}} diésel + {{fixed}} gastos fijos) ÷ {{miles}} millas mensuales",
       "startTracking": "Comenzar",
-      "fuelCPM": "CPM Gasolina",
+      "fuelCPM": "CPM Diésel",
       "fixedCPM": "CPM Fijo",
       "fuelMo": "COMBUSTIBLE / MES",
       "fixedMo": "FIJOS / MES",
@@ -273,7 +273,7 @@
     "breakEven": "TASA DE EQUILIBRIO",
     "breakEvenSetup": "Configura tus costos para ver tu punto de equilibrio",
     "live": "En vivo",
-    "fuelCPM": "CPM GASOLINA",
+    "fuelCPM": "CPM DIÉSEL",
     "fixedCPM": "CPM FIJO",
     "thisWeek": "ESTA SEMANA",
     "thisMonth": "ESTE MES",
@@ -358,13 +358,13 @@
     }
   },
   "fuel": {
-    "title": "Gasolina",
+    "title": "Diésel",
     "eyebrow": "SEGUIMIENTO",
     "currentCPM": "COSTO ACTUAL POR MILLA",
     "logFillup": "Registrar Recarga",
     "cpmTrend": "TENDENCIA CPM — ÚLTIMAS {{count}} RECARGAS",
     "fillupHistory": "HISTORIAL DE RECARGAS",
-    "noEntries": "Sin registros de gasolina aún",
+    "noEntries": "Sin registros de diésel aún",
     "noEntriesHint": "Cada recarga actualiza tu costo real por milla.",
     "form": {
       "title": "Registrar Recarga",
@@ -808,7 +808,7 @@
     "payCosts": "PAGO Y COSTOS",
     "netPay": "PAGO NETO",
     "grossPay": "PAGO BRUTO",
-    "fuelCost": "Costo de gasolina",
+    "fuelCost": "Costo de diésel",
     "fixedCost": "Costo fijo",
     "additionalCosts": "Costos adicionales",
     "deductionsTotal": "Total deducciones",

@@ -1807,8 +1807,9 @@ at 320 (wrap + tighter); analytics chart / grid / splash read window size once a
 shrink-to-fit text marked `data-fit` on web (browser can't shrink it); rows scrolling under a
 fixed header ignored.
 
-Spotted, not changed: Spanish Fuel screen title is "Gasolina" (gasoline) while the tab says
-"Diésel" — consider "Combustible"/"Diésel" for the title.
+Spanish wording: every "gasolina" (gasoline — wrong for diesel trucks; 9 strings incl. the
+Fuel title, onboarding fuel step, CPM labels, load cost) is now "diésel", matching the tab.
+Re-swept es onboarding/home/fuel/load-detail × 17 phones: PASS.
 
 ### 2026-12-01 — Automated layout sweep: every screen × 8 iPhone sizes (user-requested)
 
