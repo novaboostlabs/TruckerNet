@@ -205,7 +205,7 @@ export default function AddExpenseScreen({ onClose, onSaved, initialDate }: Prop
                   color={linkLoad ? Colors.primary : Colors.textTertiary}
                 />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.linkRoute} numberOfLines={1}>
+                  <Text style={styles.linkRoute} numberOfLines={2}>
                     {suggestedLoad.pickup_city} → {suggestedLoad.delivery_city}
                   </Text>
                   <Text style={styles.linkMeta}>

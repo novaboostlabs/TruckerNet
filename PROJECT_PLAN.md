@@ -1778,6 +1778,47 @@ modules, app.json, permissions) still need a full `eas build`.
 
 ## 6. Work Log (newest first)
 
+### 2026-12-01 — Automated layout sweep: every screen × 8 iPhone sizes (user-requested)
+
+User asked for Playwright simulations across iPhone sizes to verify nothing is cut off,
+stretched or warped. Rebuilt the temporary QA harness (real DB via sql.js + seeded driver with
+stress data: long city/broker/expense names, a $12,345 load, a losing load; auth bypassed via
+`?qa`; NOT committed) and an **automated in-page checker** run at every scroll position:
+offscreen-x, clipped by a container, "…"-truncated text, squashed (char-per-line) text,
+text-on-text / text-under-button collisions, distorted images, page h-scroll, and
+**unreachable** content (past the edge of a non-scrolling screen — content inside a scroller
+is reachable and NOT flagged; self-tested on synthetic pages). Native-equivalence tweaks:
+inputs get `min-width:0` (browsers give <input> ~20ch; native TextInput has none); only
+elements topmost at their own centre count (ignores screens parked offscreen and content
+under sheets/tab bar).
+
+**Coverage:** 27 flows × 8 sizes = 216 runs, 0 navigation failures — language, 4 walkthrough
+slides, sign-in/up, all 6 onboarding steps, Dashboard, Check Load + Add Load + Fuel Entry +
+Add Expense filled with long values, Fuel, IFTA, Expenses, Expense Review, History
+(month/all-time), Settings, Load Detail, Paywall. Sizes (usable viewport = screen minus notch +
+home indicator): Display Zoom 320×625, SE 375×647, 13 mini 375×728, 13/14 390×763,
+15/16 393×759, 16 Pro 402×778, 15 Pro Max 430×839, 16 Pro Max 440×860.
+
+**Found and fixed:**
+- History rows clipped the AMOUNT itself ("+$2,113.9") and cut lanes ("Bakersfield → Ph…") at
+  390 pt — rows now show whole dollars (like Dashboard; Load Detail keeps cents).
+- Lane / expense / fuel titles on Dashboard + History, Load Detail title, Expense Review labels
+  now wrap instead of "…" (long lanes were cut even on a Pro Max). Addresses, Load Detail expense
+  labels and the Add Expense attach-row wrap to 2 lines. Meta lines wrap under the status pill.
+- Settings: right-hand values ("$6,500 / Monthly") capped at ~48% of the row — at 320 pt they
+  crushed "Net Pay Target" into a one-word-per-line column.
+- Onboarding result button read "Start Tracking → →" (arrow in the string + icon) — arrow
+  removed from en/es/zh/pa strings.
+
+**Final result:** no offscreen, clipped, squashed, colliding, unreachable or distorted
+elements at any size. Two flags remain, both verified non-issues: Load Detail's hero net
+("+$10,919") and Add Load's "In Progress" segment show "…" only in the browser — they use
+`adjustsFontSizeToFit`, which shrinks to fit on iOS but which react-native-web doesn't
+implement; and Expense Review rows scrolling under its fixed header (normal scroll clipping).
+
+**Still needs a real device:** keyboard covering the bottom of page-sheet forms (unchanged,
+see 2026-10-13). JS-only → OTA to 1.1.0. tsc clean, 50 tests pass.
+
 ### 2026-10-13 — Layout fixes for iPhone 13/15 and smaller screens (user-reported)
 
 **Report:** screens cut off / look different on iPhone 13 and 15 vs the founder's phone.

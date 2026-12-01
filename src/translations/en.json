@@ -241,7 +241,7 @@
       "subtitle": "Accept loads that pay MORE than this to make a profit.",
       "explanation": "How we calculated this:",
       "formula": "({{fuel}} fuel + {{fixed}} fixed costs) ÷ {{miles}} monthly miles",
-      "startTracking": "Start Tracking →",
+      "startTracking": "Start Tracking",
       "fuelCPM": "Fuel CPM",
       "fixedCPM": "Fixed CPM",
       "fuelMo": "FUEL / MO",

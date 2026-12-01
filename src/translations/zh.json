@@ -241,7 +241,7 @@
       "subtitle": "接受高于此费率的订单才能盈利。",
       "explanation": "计算方式：",
       "formula": "（{{fuel}} 燃油 + {{fixed}} 固定费用）÷ {{miles}} 月行驶里程",
-      "startTracking": "开始追踪 →",
+      "startTracking": "开始追踪",
       "fuelCPM": "燃油每英里成本",
       "fixedCPM": "固定每英里成本",
       "fuelMo": "燃油 / 月",

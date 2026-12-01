@@ -1159,15 +1159,22 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
     color:      Colors.textSecondary,
     lineHeight: 16,
   },
+  // The value on the right may take at most ~half the row and wraps beyond
+  // that. Unbounded, "$6,500 / Monthly" crushed the row title into a one-
+  // word-per-line column ("Net / Pay / Tar / get") on 320-pt screens.
   rowRight: {
     flexDirection:  'row',
     alignItems:     'center',
     gap:            6,
+    flexShrink:     1,
+    maxWidth:       '48%',
   },
   rowRightLabel: {
     fontFamily: FontFamily.regular,
     fontSize:   FontSize.label,
     color:      Colors.textSecondary,
+    flexShrink: 1,
+    textAlign:  'right',
   },
 
   rowDivider: {

@@ -105,7 +105,7 @@ export default function ExpenseReviewModal({ visible, onClose, onGoToExpenses }:
               return (
                 <View key={e.id} style={[styles.expRow, i > 0 && styles.expRowBorder, isStale && styles.expRowStale]}>
                   <View style={styles.expLeft}>
-                    <Text style={styles.expLabel} numberOfLines={1}>{e.label}</Text>
+                    <Text style={styles.expLabel}>{e.label}</Text>
                     <Text style={styles.expMeta}>${money(e.amount)} · {e.frequency}</Text>
                     {isStale && (
                       <Text style={styles.expStaleHint}>

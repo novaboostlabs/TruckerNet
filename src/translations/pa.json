@@ -241,7 +241,7 @@
       "subtitle": "ਮੁਨਾਫ਼ਾ ਕਮਾਉਣ ਲਈ ਇਸ ਤੋਂ ਵੱਧ ਭੁਗਤਾਨ ਵਾਲੀਆਂ ਲੋਡਾਂ ਸਵੀਕਾਰ ਕਰੋ।",
       "explanation": "ਇਸ ਤਰ੍ਹਾਂ ਗਿਣਿਆ:",
       "formula": "({{fuel}} ਤੇਲ + {{fixed}} ਖਰਚੇ) ÷ {{miles}} ਮਹੀਨਾਵਾਰ ਮੀਲ",
-      "startTracking": "ਟਰੈਕਿੰਗ ਸ਼ੁਰੂ ਕਰੋ →",
+      "startTracking": "ਟਰੈਕਿੰਗ ਸ਼ੁਰੂ ਕਰੋ",
       "fuelCPM": "ਤੇਲ CPM",
       "fixedCPM": "ਸਥਿਰ CPM",
       "fuelMo": "ਤੇਲ / ਮਹੀਨਾ",

@@ -77,11 +77,11 @@ function fmtMoney(n: number): string {
   if (Math.abs(n) >= 1000) return `$${(n / 1000).toFixed(1)}k`;
   return `$${Math.round(n).toLocaleString()}`;
 }
-// Money to the cent — never fractions of a cent (computed net/gross can carry
-// long decimals from per-mile cost math). Pre-round because RN/Hermes doesn't
-// reliably honour toLocaleString's maximumFractionDigits.
-function money2(n: number): string {
-  return (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+// List rows show whole dollars (like the Dashboard). Cents made the right-hand
+// column so wide that it cut lanes to "Bakersfield → Ph…" and even clipped the
+// amount itself ("+$2,113.9") on 390-pt phones. Load Detail still shows cents.
+function money0(n: number): string {
+  return Math.round(n).toLocaleString('en-US');
 }
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -616,7 +616,7 @@ export default function HistoryScreen() {
                             <View style={styles.loadLeft}>
                               {/* Lane gets the full line; the status pill moves to the meta line
                                   (side by side it cut the lane to "Dallas → Atla…" on 390-pt phones). */}
-                              <Text style={styles.loadRoute} numberOfLines={1}>
+                              <Text style={styles.loadRoute}>
                                 {load.from.split(',')[0]} → {load.to.split(',')[0]}
                               </Text>
                               <View style={styles.loadMetaRow}>
@@ -625,16 +625,16 @@ export default function HistoryScreen() {
                                     <Text style={styles.statusPillText} numberOfLines={1}>{t(`addLoad.statuses.${STATUS_PILL_I18N[load.status]}`)}</Text>
                                   </View>
                                 )}
-                                <Text style={styles.loadMeta} numberOfLines={1}>
+                                <Text style={styles.loadMeta}>
                                   {load.date} · {Math.round(load.miles).toLocaleString()} mi · ${load.rpm.toFixed(2)}/mi
                                 </Text>
                               </View>
                             </View>
                             <View style={styles.loadRight}>
                               <Text style={[styles.loadNet, { color: load.positive ? Colors.primary : Colors.danger }]}>
-                                {load.positive ? '+' : '-'}${money2(Math.abs(load.net))}
+                                {load.positive ? '+' : '-'}${money0(Math.abs(load.net))}
                               </Text>
-                              <Text style={styles.loadGross}>${money2(load.gross)} {t('common.gross')}</Text>
+                              <Text style={styles.loadGross}>${money0(load.gross)} {t('common.gross')}</Text>
                             </View>
                             <Ionicons name="chevron-forward" size={14} color={Colors.textTertiary} style={{ marginLeft: 8 }} />
                           </TouchableOpacity>
@@ -708,7 +708,7 @@ export default function HistoryScreen() {
                         <View style={styles.loadLeft}>
                           {/* Lane gets the full line; the status pill moves to the meta line
                               (side by side it cut the lane to "Dallas → Atla…" on 390-pt phones). */}
-                          <Text style={styles.loadRoute} numberOfLines={1}>
+                          <Text style={styles.loadRoute}>
                             {item.load.from.split(',')[0]} → {item.load.to.split(',')[0]}
                           </Text>
                           <View style={styles.loadMetaRow}>
@@ -717,16 +717,16 @@ export default function HistoryScreen() {
                                 <Text style={styles.statusPillText} numberOfLines={1}>{t(`addLoad.statuses.${STATUS_PILL_I18N[item.load.status]}`)}</Text>
                               </View>
                             )}
-                            <Text style={styles.loadMeta} numberOfLines={1}>
+                            <Text style={styles.loadMeta}>
                               {item.load.date} · {Math.round(item.load.miles).toLocaleString()} mi · ${item.load.rpm.toFixed(2)}/mi
                             </Text>
                           </View>
                         </View>
                         <View style={styles.loadRight}>
                           <Text style={[styles.loadNet, { color: item.load.positive ? Colors.primary : Colors.danger }]}>
-                            {item.load.positive ? '+' : '-'}${money2(Math.abs(item.load.net))}
+                            {item.load.positive ? '+' : '-'}${money0(Math.abs(item.load.net))}
                           </Text>
-                          <Text style={styles.loadGross}>${money2(item.load.gross)} {t('common.gross')}</Text>
+                          <Text style={styles.loadGross}>${money0(item.load.gross)} {t('common.gross')}</Text>
                         </View>
                         <Ionicons name="chevron-forward" size={14} color={Colors.textTertiary} style={{ marginLeft: 8 }} />
                       </TouchableOpacity>
@@ -741,13 +741,13 @@ export default function HistoryScreen() {
                         <Ionicons name={EXP_ICONS[item.exp.category] ?? 'wallet-outline'} size={16} color={Colors.danger} />
                       </View>
                       <View style={styles.loadLeft}>
-                        <Text style={styles.loadRoute} numberOfLines={1}>{item.exp.label}</Text>
+                        <Text style={styles.loadRoute}>{item.exp.label}</Text>
                         <Text style={styles.loadMeta}>
                           {formatDate(item.exp.date)} · {t('history.expenseTag')}
                         </Text>
                       </View>
                       <Text style={[styles.loadNet, { color: Colors.danger }]}>
-                        -${money2(Math.abs(item.exp.amount))}
+                        -${money0(Math.abs(item.exp.amount))}
                       </Text>
                     </TouchableOpacity>
                   ) : (
@@ -756,7 +756,7 @@ export default function HistoryScreen() {
                         <Ionicons name="water-outline" size={16} color={Colors.secondary} />
                       </View>
                       <View style={styles.loadLeft}>
-                        <Text style={styles.loadRoute} numberOfLines={1}>
+                        <Text style={styles.loadRoute}>
                           {t('history.fuelTag')}{item.fuel.state_purchased ? ` · ${item.fuel.state_purchased}` : ''}
                         </Text>
                         <Text style={styles.loadMeta}>
@@ -765,7 +765,7 @@ export default function HistoryScreen() {
                         </Text>
                       </View>
                       <Text style={[styles.loadNet, { color: Colors.secondary }]}>
-                        ${money2(Math.abs(item.fuel.dollars_spent))}
+                        ${money0(Math.abs(item.fuel.dollars_spent))}
                       </Text>
                     </View>
                   )}
@@ -866,7 +866,8 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
   loadRow:     { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: Spacing.cardPad },
   loadLeft:    { flex: 1, marginRight: 12 },
   loadRoute:   { fontFamily: FontFamily.monoSemiBold, fontSize: FontSize.body, color: Colors.textPrimary, marginBottom: 3, flexShrink: 1 },
-  loadMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  // Wraps: the meta line drops under the status pill instead of ending in "…".
+  loadMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
   statusPill: {
     backgroundColor: Colors.secondaryDim, borderWidth: 1, borderColor: Colors.secondary + '45',
     borderRadius: Radius.pill, paddingHorizontal: 6, paddingVertical: 1,
@@ -874,7 +875,7 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
   statusPillText: { fontFamily: FontFamily.monoSemiBold, fontSize: 9, color: Colors.secondary, letterSpacing: 0.5 },
   loadMeta:    { fontFamily: FontFamily.regular, fontSize: FontSize.caption, color: Colors.textSecondary, flexShrink: 1 },
   loadRight:   { alignItems: 'flex-end', flexShrink: 0 },
-  loadNet:     { fontFamily: FontFamily.monoBold, fontSize: FontSize.body, marginBottom: 2 },
+  loadNet:     { fontFamily: FontFamily.monoBold, fontSize: FontSize.body, marginBottom: 2, flexShrink: 0 },
   loadGross:   { fontFamily: FontFamily.regular, fontSize: FontSize.caption, color: Colors.textSecondary },
   loadDivider: { height: 1, backgroundColor: Colors.borderSubtle, marginHorizontal: Spacing.cardPad },
   expIcon: {

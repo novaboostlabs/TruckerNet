@@ -241,7 +241,7 @@
       "subtitle": "Acepta cargas que paguen MÁS que esto para obtener ganancias.",
       "explanation": "Así lo calculamos:",
       "formula": "({{fuel}} gasolina + {{fixed}} gastos fijos) ÷ {{miles}} millas mensuales",
-      "startTracking": "Comenzar →",
+      "startTracking": "Comenzar",
       "fuelCPM": "CPM Gasolina",
       "fixedCPM": "CPM Fijo",
       "fuelMo": "COMBUSTIBLE / MES",

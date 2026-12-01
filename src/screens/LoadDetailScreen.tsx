@@ -354,9 +354,9 @@ export default function LoadDetailScreen({ loadId, onClose, startInEdit = false 
           <>
             <View style={{ flex: 1 }}>
               <Text style={styles.headerEyebrow}>{t('loadDetail.eyebrow')}</Text>
-              {/* Two lines, not one: with three header buttons a single line cut
+              {/* Wraps freely, never truncated: with three header buttons a single line cut
                   "Atlanta → Charlotte" to "Atlanta → Cha…" even on a Pro Max. */}
-              <Text style={styles.headerTitle} numberOfLines={2}>
+              <Text style={styles.headerTitle}>
                 {load.pickup_city} → {load.delivery_city}
               </Text>
               <AccentRule style={{ marginTop: 7 }} />
@@ -411,7 +411,7 @@ export default function LoadDetailScreen({ loadId, onClose, startInEdit = false 
             <View style={{ flex: 1 }}>
               <Text style={styles.routeCity}>{load.pickup_city}, {load.pickup_state}</Text>
               {!!load.pickup_address && (
-                <Text style={styles.routeAddress} numberOfLines={1}>{load.pickup_address}</Text>
+                <Text style={styles.routeAddress} numberOfLines={2}>{load.pickup_address}</Text>
               )}
             </View>
           </View>
@@ -429,7 +429,7 @@ export default function LoadDetailScreen({ loadId, onClose, startInEdit = false 
             <View style={{ flex: 1 }}>
               <Text style={styles.routeCity}>{load.delivery_city}, {load.delivery_state}</Text>
               {!!load.delivery_address && (
-                <Text style={styles.routeAddress} numberOfLines={1}>{load.delivery_address}</Text>
+                <Text style={styles.routeAddress} numberOfLines={2}>{load.delivery_address}</Text>
               )}
             </View>
           </View>
@@ -506,7 +506,7 @@ export default function LoadDetailScreen({ loadId, onClose, startInEdit = false 
 
               {load.loadExpenses.map((e) => (
                 <View key={e.id} style={styles.expRow}>
-                  <Text style={styles.expRowLabel} numberOfLines={1}>{e.label}</Text>
+                  <Text style={styles.expRowLabel} numberOfLines={2}>{e.label}</Text>
                   <Text style={styles.expRowAmount}>-${money(e.amount)}</Text>
                   {editingExp && (
                     <TouchableOpacity

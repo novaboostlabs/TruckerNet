@@ -566,10 +566,10 @@ export default function DashboardScreen() {
                       onPress={() => openLoad(load.id)}
                     >
                       <View style={styles.loadLeft}>
-                        {/* Lane gets the full line; the status pill sits on the
-                            meta line. Side by side, the pill squeezed the lane to
-                            "Dallas → A…" on 390-pt phones. */}
-                        <Text style={styles.loadRoute} numberOfLines={1}>
+                        {/* Lane wraps instead of truncating, and the status pill
+                            sits on the meta line. Side by side with one line, the
+                            lane was cut to "Dallas → A…" on 390-pt phones. */}
+                        <Text style={styles.loadRoute}>
                           {load.from.split(',')[0]} → {load.to.split(',')[0]}
                         </Text>
                         <View style={styles.loadMetaRow}>
@@ -578,7 +578,7 @@ export default function DashboardScreen() {
                               <Text style={styles.statusPillText} numberOfLines={1}>{t(`addLoad.statuses.${STATUS_PILL_I18N[load.status]}`)}</Text>
                             </View>
                           )}
-                          <Text style={styles.loadMeta} numberOfLines={1}>{fmt(load.miles)} mi · ${load.rpm.toFixed(2)}/mi</Text>
+                          <Text style={styles.loadMeta}>{fmt(load.miles)} mi · ${load.rpm.toFixed(2)}/mi</Text>
                         </View>
                       </View>
                       <View style={styles.loadRight}>
@@ -807,7 +807,8 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
     paddingVertical: 14, paddingHorizontal: Spacing.cardPad,
   },
   loadLeft:    { flex: 1, marginRight: 12 },
-  loadMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  // Wraps: the meta line drops under the status pill instead of ending in "…".
+  loadMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
   statusPill: {
     backgroundColor: Colors.secondaryDim, borderWidth: 1, borderColor: Colors.secondary + '45',
     borderRadius: Radius.pill, paddingHorizontal: 6, paddingVertical: 1,
