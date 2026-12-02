@@ -24,3 +24,6 @@ export const db = {
       : (raw.getAllSync<T>(sql, clean(params) as SQLite.SQLiteBindParams) as T[]),
   withTransactionSync: (fn: () => void): void => raw.withTransactionSync(fn),
 };
+
+/** Native SQLite opens synchronously — always ready (web may need to load first). */
+export const dbReady: Promise<void> = Promise.resolve();

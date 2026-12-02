@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, Dimensions } from 'react-native';
+import { View, StyleSheet, useWindowDimensions } from 'react-native';
 import Svg, { Defs, Pattern, Rect, Line } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeContext';
 
@@ -9,7 +9,7 @@ import { useTheme } from '../theme/ThemeContext';
  * Line colour follows the active theme.
  */
 export default function GridBackground() {
-  const { width, height } = Dimensions.get('window');
+  const { width, height } = useWindowDimensions();
   const { colors } = useTheme();
 
   return (

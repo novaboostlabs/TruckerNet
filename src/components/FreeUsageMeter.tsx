@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from '../ui/Text';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Colors, FontFamily, FontSize, Spacing, Radius, ThemeColors, sectionLabel } from '../theme/theme';
@@ -63,7 +64,9 @@ export default function FreeUsageMeter({ refreshKey, compact = false }: Props) {
           size={14}
           color={accent}
         />
-        <Text style={[styles.compactText, { color: accent }]} numberOfLines={1}>
+        {/* Two lines, not one: "Te quedan 3 de 15 cargas este mes" was cut to
+            "Te quedan 3 de 15 …" on 13 of 17 phones in Spanish. */}
+        <Text style={[styles.compactText, { color: accent }]} numberOfLines={2}>
           {statusText}
         </Text>
         <Text style={styles.compactCta}>{t('freeUsage.upgrade')}</Text>

@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal, TextInput, Alert } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ScrollView, Modal, Alert } from 'react-native';
+import { Text, TextInput } from '../ui/Text';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -76,11 +77,11 @@ function fmtMoney(n: number): string {
   if (Math.abs(n) >= 1000) return `$${(n / 1000).toFixed(1)}k`;
   return `$${Math.round(n).toLocaleString()}`;
 }
-// Money to the cent — never fractions of a cent (computed net/gross can carry
-// long decimals from per-mile cost math). Pre-round because RN/Hermes doesn't
-// reliably honour toLocaleString's maximumFractionDigits.
-function money2(n: number): string {
-  return (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+// List rows show whole dollars (like the Dashboard). Cents made the right-hand
+// column so wide that it cut lanes to "Bakersfield → Ph…" and even clipped the
+// amount itself ("+$2,113.9") on 390-pt phones. Load Detail still shows cents.
+function money0(n: number): string {
+  return Math.round(n).toLocaleString('en-US');
 }
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -613,25 +614,27 @@ export default function HistoryScreen() {
                             onPress={() => openLoad(load.id)}
                           >
                             <View style={styles.loadLeft}>
-                              <View style={styles.loadRouteRow}>
-                                <Text style={styles.loadRoute} numberOfLines={1}>
-                                  {load.from.split(',')[0]} → {load.to.split(',')[0]}
-                                </Text>
+                              {/* Lane gets the full line; the status pill moves to the meta line
+                                  (side by side it cut the lane to "Dallas → Atla…" on 390-pt phones). */}
+                              <Text style={styles.loadRoute}>
+                                {load.from.split(',')[0]} → {load.to.split(',')[0]}
+                              </Text>
+                              <View style={styles.loadMetaRow}>
                                 {!!STATUS_PILL_I18N[load.status] && (
                                   <View style={styles.statusPill}>
-                                    <Text style={styles.statusPillText}>{t(`addLoad.statuses.${STATUS_PILL_I18N[load.status]}`)}</Text>
+                                    <Text style={styles.statusPillText} numberOfLines={1}>{t(`addLoad.statuses.${STATUS_PILL_I18N[load.status]}`)}</Text>
                                   </View>
                                 )}
+                                <Text style={styles.loadMeta}>
+                                  {load.date} · {Math.round(load.miles).toLocaleString()} mi · ${load.rpm.toFixed(2)}/mi
+                                </Text>
                               </View>
-                              <Text style={styles.loadMeta}>
-                                {load.date} · {Math.round(load.miles).toLocaleString()} mi · ${load.rpm.toFixed(2)}/mi
-                              </Text>
                             </View>
                             <View style={styles.loadRight}>
                               <Text style={[styles.loadNet, { color: load.positive ? Colors.primary : Colors.danger }]}>
-                                {load.positive ? '+' : '-'}${money2(Math.abs(load.net))}
+                                {load.positive ? '+' : '-'}${money0(Math.abs(load.net))}
                               </Text>
-                              <Text style={styles.loadGross}>${money2(load.gross)} {t('common.gross')}</Text>
+                              <Text style={styles.loadGross}>${money0(load.gross)} {t('common.gross')}</Text>
                             </View>
                             <Ionicons name="chevron-forward" size={14} color={Colors.textTertiary} style={{ marginLeft: 8 }} />
                           </TouchableOpacity>
@@ -703,25 +706,27 @@ export default function HistoryScreen() {
                         onPress={() => openLoad(item.load.id)}
                       >
                         <View style={styles.loadLeft}>
-                          <View style={styles.loadRouteRow}>
-                            <Text style={styles.loadRoute} numberOfLines={1}>
-                              {item.load.from.split(',')[0]} → {item.load.to.split(',')[0]}
-                            </Text>
+                          {/* Lane gets the full line; the status pill moves to the meta line
+                              (side by side it cut the lane to "Dallas → Atla…" on 390-pt phones). */}
+                          <Text style={styles.loadRoute}>
+                            {item.load.from.split(',')[0]} → {item.load.to.split(',')[0]}
+                          </Text>
+                          <View style={styles.loadMetaRow}>
                             {!!STATUS_PILL_I18N[item.load.status] && (
                               <View style={styles.statusPill}>
-                                <Text style={styles.statusPillText}>{t(`addLoad.statuses.${STATUS_PILL_I18N[item.load.status]}`)}</Text>
+                                <Text style={styles.statusPillText} numberOfLines={1}>{t(`addLoad.statuses.${STATUS_PILL_I18N[item.load.status]}`)}</Text>
                               </View>
                             )}
+                            <Text style={styles.loadMeta}>
+                              {item.load.date} · {Math.round(item.load.miles).toLocaleString()} mi · ${item.load.rpm.toFixed(2)}/mi
+                            </Text>
                           </View>
-                          <Text style={styles.loadMeta}>
-                            {item.load.date} · {Math.round(item.load.miles).toLocaleString()} mi · ${item.load.rpm.toFixed(2)}/mi
-                          </Text>
                         </View>
                         <View style={styles.loadRight}>
                           <Text style={[styles.loadNet, { color: item.load.positive ? Colors.primary : Colors.danger }]}>
-                            {item.load.positive ? '+' : '-'}${money2(Math.abs(item.load.net))}
+                            {item.load.positive ? '+' : '-'}${money0(Math.abs(item.load.net))}
                           </Text>
-                          <Text style={styles.loadGross}>${money2(item.load.gross)} {t('common.gross')}</Text>
+                          <Text style={styles.loadGross}>${money0(item.load.gross)} {t('common.gross')}</Text>
                         </View>
                         <Ionicons name="chevron-forward" size={14} color={Colors.textTertiary} style={{ marginLeft: 8 }} />
                       </TouchableOpacity>
@@ -736,13 +741,13 @@ export default function HistoryScreen() {
                         <Ionicons name={EXP_ICONS[item.exp.category] ?? 'wallet-outline'} size={16} color={Colors.danger} />
                       </View>
                       <View style={styles.loadLeft}>
-                        <Text style={styles.loadRoute} numberOfLines={1}>{item.exp.label}</Text>
+                        <Text style={styles.loadRoute}>{item.exp.label}</Text>
                         <Text style={styles.loadMeta}>
                           {formatDate(item.exp.date)} · {t('history.expenseTag')}
                         </Text>
                       </View>
                       <Text style={[styles.loadNet, { color: Colors.danger }]}>
-                        -${money2(Math.abs(item.exp.amount))}
+                        -${money0(Math.abs(item.exp.amount))}
                       </Text>
                     </TouchableOpacity>
                   ) : (
@@ -751,7 +756,7 @@ export default function HistoryScreen() {
                         <Ionicons name="water-outline" size={16} color={Colors.secondary} />
                       </View>
                       <View style={styles.loadLeft}>
-                        <Text style={styles.loadRoute} numberOfLines={1}>
+                        <Text style={styles.loadRoute}>
                           {t('history.fuelTag')}{item.fuel.state_purchased ? ` · ${item.fuel.state_purchased}` : ''}
                         </Text>
                         <Text style={styles.loadMeta}>
@@ -760,7 +765,7 @@ export default function HistoryScreen() {
                         </Text>
                       </View>
                       <Text style={[styles.loadNet, { color: Colors.secondary }]}>
-                        ${money2(Math.abs(item.fuel.dollars_spent))}
+                        ${money0(Math.abs(item.fuel.dollars_spent))}
                       </Text>
                     </View>
                   )}
@@ -798,8 +803,10 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
   eyebrow: { ...sectionLabel(Colors), marginBottom: 4 },
   title:   { fontFamily: FontFamily.monoBold, fontSize: FontSize.title, color: Colors.textPrimary },
 
-  filterRow:            { flexDirection: 'row', gap: 8, marginBottom: 14 },
-  filterChip:           { paddingVertical: 9, paddingHorizontal: 18, borderRadius: Radius.pill, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  // Wraps, with tighter chips: "Semana · Mes · Todo el Tiempo" didn't fit side
+  // by side on 320-pt (Display Zoom) screens and ran off the right edge.
+  filterRow:            { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
+  filterChip:           { paddingVertical: 9, paddingHorizontal: 14, borderRadius: Radius.pill, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
   filterChipActive:     { borderColor: Colors.primary, backgroundColor: Colors.primaryDim },
   filterChipText:       { fontFamily: FontFamily.medium, fontSize: FontSize.label, color: Colors.textSecondary },
   filterChipTextActive: { color: Colors.primary, fontFamily: FontFamily.monoSemiBold },
@@ -861,15 +868,16 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
   loadRow:     { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: Spacing.cardPad },
   loadLeft:    { flex: 1, marginRight: 12 },
   loadRoute:   { fontFamily: FontFamily.monoSemiBold, fontSize: FontSize.body, color: Colors.textPrimary, marginBottom: 3, flexShrink: 1 },
-  loadRouteRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  // Wraps: the meta line drops under the status pill instead of ending in "…".
+  loadMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
   statusPill: {
     backgroundColor: Colors.secondaryDim, borderWidth: 1, borderColor: Colors.secondary + '45',
-    borderRadius: Radius.pill, paddingHorizontal: 7, paddingVertical: 2, marginBottom: 3,
+    borderRadius: Radius.pill, paddingHorizontal: 6, paddingVertical: 1,
   },
   statusPillText: { fontFamily: FontFamily.monoSemiBold, fontSize: 9, color: Colors.secondary, letterSpacing: 0.5 },
-  loadMeta:    { fontFamily: FontFamily.regular, fontSize: FontSize.caption, color: Colors.textSecondary },
-  loadRight:   { alignItems: 'flex-end' },
-  loadNet:     { fontFamily: FontFamily.monoBold, fontSize: FontSize.body, marginBottom: 2 },
+  loadMeta:    { fontFamily: FontFamily.regular, fontSize: FontSize.caption, color: Colors.textSecondary, flexShrink: 1 },
+  loadRight:   { alignItems: 'flex-end', flexShrink: 0 },
+  loadNet:     { fontFamily: FontFamily.monoBold, fontSize: FontSize.body, marginBottom: 2, flexShrink: 0 },
   loadGross:   { fontFamily: FontFamily.regular, fontSize: FontSize.caption, color: Colors.textSecondary },
   loadDivider: { height: 1, backgroundColor: Colors.borderSubtle, marginHorizontal: Spacing.cardPad },
   expIcon: {

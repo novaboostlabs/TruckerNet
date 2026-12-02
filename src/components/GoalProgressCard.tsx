@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Text } from '../ui/Text';
 import { useTranslation } from 'react-i18next';
 import { Colors, FontFamily, FontSize, Spacing, Radius, ThemeColors, sectionLabel } from '../theme/theme';
 import { useTheme } from '../theme/ThemeContext';
@@ -115,6 +116,7 @@ export default function GoalProgressCard({ net, goal, period, variant = 'compact
           format={(n) => `$${Math.round(n).toLocaleString('en-US')}`}
           style={[styles.heroNet, { color: barColor }]}
           duration={800}
+          fit
         />
         <Text style={styles.heroOf}>
           {t('dashboard.goalOf', { goal: fmt(goal) })}

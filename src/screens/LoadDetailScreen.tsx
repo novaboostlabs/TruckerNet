@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Modal, TextInput, Switch, Pressable,
+  View, StyleSheet, ScrollView, TouchableOpacity, Image, Modal, Switch, Pressable,
 } from 'react-native';
+import { Text, TextInput } from '../ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
@@ -162,7 +163,9 @@ export default function LoadDetailScreen({ loadId, onClose, startInEdit = false 
   const editMilesTotal = (editingMiles ?? []).reduce(
     (s, r) => s + (parseFloat(r.miles) || 0), 0,
   );
-  const editMilesDiff = load ? Math.abs(editMilesTotal - load.total_miles) : 0;
+  // State rows cover every mile driven — loaded AND the empty run to pickup.
+  const drivenMiles   = load ? load.total_miles + (load.deadhead_miles || 0) : 0;
+  const editMilesDiff = load ? Math.abs(editMilesTotal - drivenMiles) : 0;
 
   function saveEditMiles() {
     if (!editingMiles) return;
@@ -351,7 +354,9 @@ export default function LoadDetailScreen({ loadId, onClose, startInEdit = false 
           <>
             <View style={{ flex: 1 }}>
               <Text style={styles.headerEyebrow}>{t('loadDetail.eyebrow')}</Text>
-              <Text style={styles.headerTitle} numberOfLines={1}>
+              {/* Wraps freely, never truncated: with three header buttons a single line cut
+                  "Atlanta → Charlotte" to "Atlanta → Cha…" even on a Pro Max. */}
+              <Text style={styles.headerTitle}>
                 {load.pickup_city} → {load.delivery_city}
               </Text>
               <AccentRule style={{ marginTop: 7 }} />
@@ -406,20 +411,25 @@ export default function LoadDetailScreen({ loadId, onClose, startInEdit = false 
             <View style={{ flex: 1 }}>
               <Text style={styles.routeCity}>{load.pickup_city}, {load.pickup_state}</Text>
               {!!load.pickup_address && (
-                <Text style={styles.routeAddress} numberOfLines={1}>{load.pickup_address}</Text>
+                <Text style={styles.routeAddress} numberOfLines={2}>{load.pickup_address}</Text>
               )}
             </View>
           </View>
           <View style={styles.routeLineWrap}>
             <View style={styles.routeLine} />
-            <Text style={styles.routeMiles}>{Math.round(load.total_miles).toLocaleString()} mi</Text>
+            <Text style={styles.routeMiles}>
+              {Math.round(load.total_miles).toLocaleString()} mi
+              {load.deadhead_miles > 0
+                ? ` ${t('loadDetail.plusDeadhead', { miles: Math.round(load.deadhead_miles).toLocaleString() })}`
+                : ''}
+            </Text>
           </View>
           <View style={styles.routeEndpoint}>
             <View style={[styles.routeDot, { backgroundColor: Colors.primary }]} />
             <View style={{ flex: 1 }}>
               <Text style={styles.routeCity}>{load.delivery_city}, {load.delivery_state}</Text>
               {!!load.delivery_address && (
-                <Text style={styles.routeAddress} numberOfLines={1}>{load.delivery_address}</Text>
+                <Text style={styles.routeAddress} numberOfLines={2}>{load.delivery_address}</Text>
               )}
             </View>
           </View>
@@ -445,7 +455,10 @@ export default function LoadDetailScreen({ loadId, onClose, startInEdit = false 
           <View style={styles.plHero}>
             <View style={styles.plHeroLeft}>
               <Text style={styles.plHeroLabel}>{t('loadDetail.netPay')}</Text>
-              <Text style={[styles.plHeroValue, { color: netPositive ? Colors.primary : Colors.danger }]}>
+              <Text
+                style={[styles.plHeroValue, { color: netPositive ? Colors.primary : Colors.danger }]}
+                numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={1.2}
+              >
                 {netPositive ? '+' : '-'}${money(Math.abs(editingLoad ? editNetPay : load.net_pay))}
               </Text>
             </View>
@@ -466,7 +479,7 @@ export default function LoadDetailScreen({ loadId, onClose, startInEdit = false 
                   />
                 </View>
               ) : (
-                <Text style={styles.plHeroGross}>${money(load.gross_pay)}</Text>
+                <Text style={styles.plHeroGross} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={1.2}>${money(load.gross_pay)}</Text>
               )}
             </View>
           </View>
@@ -493,7 +506,7 @@ export default function LoadDetailScreen({ loadId, onClose, startInEdit = false 
 
               {load.loadExpenses.map((e) => (
                 <View key={e.id} style={styles.expRow}>
-                  <Text style={styles.expRowLabel} numberOfLines={1}>{e.label}</Text>
+                  <Text style={styles.expRowLabel} numberOfLines={2}>{e.label}</Text>
                   <Text style={styles.expRowAmount}>-${money(e.amount)}</Text>
                   {editingExp && (
                     <TouchableOpacity
@@ -768,7 +781,7 @@ export default function LoadDetailScreen({ loadId, onClose, startInEdit = false 
                       styles.smTotalValue,
                       editMilesDiff > 5 && styles.smTotalValueWarn,
                     ]}>
-                      {Math.round(editMilesTotal).toLocaleString()} / {Math.round(load.total_miles).toLocaleString()} mi
+                      {Math.round(editMilesTotal).toLocaleString()} / {Math.round(drivenMiles).toLocaleString()} mi
                     </Text>
                   </View>
                   {editMilesDiff > 5 && (
@@ -887,7 +900,9 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
   content: { paddingHorizontal: Spacing.screenH, paddingBottom: 20 },
 
   badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 16, flexWrap: 'wrap' },
-  dateLabel: { fontFamily: FontFamily.regular, fontSize: FontSize.label, color: Colors.textSecondary, flex: 1 },
+  // Natural width (not flex:1's zero basis) so the badges wrap below the date
+  // instead of squeezing it into a four-line column on narrow phones.
+  dateLabel: { fontFamily: FontFamily.regular, fontSize: FontSize.label, color: Colors.textSecondary, flexGrow: 1, flexShrink: 0 },
   badges:    { flexDirection: 'row', gap: 6 },
   badge: {
     borderWidth: 1, borderRadius: Radius.pill,

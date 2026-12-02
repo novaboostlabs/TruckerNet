@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, Modal, Pressable, ScrollView,
+  View, TouchableOpacity, StyleSheet, Modal, Pressable, ScrollView,
 } from 'react-native';
+import { Text } from '../ui/Text';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { FontFamily, FontSize, Radius, Spacing, ThemeColors, sectionLabel } from '../theme/theme';
@@ -70,7 +71,9 @@ export default function ExpenseReviewModal({ visible, onClose, onGoToExpenses }:
   }
 
   return (
-    <Modal visible={visible} transparent animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    // No `transparent`: with it, iOS ignores pageSheet and presents full-screen,
+    // so the header and close button drew under the status bar / Dynamic Island.
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <View style={styles.sheet}>
         <View style={styles.handle} />
 
@@ -102,7 +105,7 @@ export default function ExpenseReviewModal({ visible, onClose, onGoToExpenses }:
               return (
                 <View key={e.id} style={[styles.expRow, i > 0 && styles.expRowBorder, isStale && styles.expRowStale]}>
                   <View style={styles.expLeft}>
-                    <Text style={styles.expLabel} numberOfLines={1}>{e.label}</Text>
+                    <Text style={styles.expLabel}>{e.label}</Text>
                     <Text style={styles.expMeta}>${money(e.amount)} · {e.frequency}</Text>
                     {isStale && (
                       <Text style={styles.expStaleHint}>

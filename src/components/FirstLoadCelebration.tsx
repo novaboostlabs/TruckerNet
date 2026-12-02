@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useMemo } from 'react';
-import { Modal, View, Text, StyleSheet, TouchableOpacity, Animated, Easing } from 'react-native';
+import { Modal, View, StyleSheet, TouchableOpacity, Animated, Easing } from 'react-native';
+import { Text } from '../ui/Text';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Colors, FontFamily, FontSize, Spacing, Radius, ThemeColors, sectionLabel } from '../theme/theme';

@@ -10,18 +10,96 @@
 > **Build Order Status** table. Keep statuses honest: ✅ done, ◐ partial,
 > ✗ not started.
 >
-> **⚙️ Branch workflow (IMPORTANT):** Development happens on
-> `claude/truckernet-project-files-khoqlv`, but the user's Expo app builds from
-> **`main`**. After each chunk of work, **fast-forward `main` to the feature
+> **⚙️ Branch workflow (IMPORTANT):** Work happens on a `claude/...` feature branch
+> (latest: `claude/truckernet-new-models-mlwz9i`), but the user's Expo app builds
+> from **`main`**. After each chunk of work, **fast-forward `main` to the feature
 > branch and push `main`** so the user's build always reflects the latest.
 > (Decided 2026-06-19 after changes weren't appearing because `main` was stale.)
+
+---
+
+# 🚦 START HERE — current state as of 2026-12-02 (supersedes the older status blocks below)
+
+**Code:** everything is on `main` (last code change `84f428e`; this handoff doc after it), working tree clean. Live on the App
+Store: **v1.1.0 / build 13** (user-confirmed). **All work since 2026-10-07 is JS-only and NOT yet
+shipped to users** — it reaches 1.1.0 installs via `eas update --channel production` once the user
+checks it on a phone. Checks: `npm run typecheck` (clean), `npm test` (55 tests), and
+`npm run qa:layout` (see below).
+
+**What's in `main` but not yet in users' hands** (details in the work log, newest first):
+- 2026-12-02 **Price lowered to $19.99/mo · $179.99/yr** (code fallbacks + docs; store not yet changed).
+- 2026-12-01 Layout: every screen verified in en/es/zh/pa on 17 phone sizes; tab bar translated;
+  Spanish "gasolina" → "diésel"; repeatable sweep tool; guardrail tests.
+- 2026-10-13 Layout fixes for iPhone 13/15 + smaller (walkthrough, capped text scaling, rows, safe areas).
+- 2026-10-07 Deadhead-to-pickup costing; ~20 audit bug fixes (IFTA/fuel, sync data-loss, money math,
+  purchase-cancel tracking); test suite.
+
+**⏳ Waiting on the USER (in priority order):**
+1. **Device check, then ship:** on an iPhone 13/15 — walkthrough, Home, Check Load, History; type in a
+   pop-up form (does the keyboard cover Save?); Settings → Display & Brightness → Text Size up. Then
+   `eas update --channel production` (build from a current checkout — see the build-12 note below).
+2. **App Store Connect price change:** TruckerNet Pro → Monthly **$19.99**, Annual **$179.99**.
+3. **App Store description** still says $299.99/yr (Guideline 2.3.2 risk): fix or remove prices in the
+   next version submission. **truckernet.app** pricing section also still says $34.99/$299.99.
+4. **Supabase:** apply `supabase/migrations/2026-10-07_loads_deadhead_miles.sql` (until then empty
+   miles don't sync; the app retries without the column, so nothing breaks).
+5. **Codex review:** the Codex GitHub app never responded on PR #1 — enable Codex code review for
+   `novaboostlabs/TruckerNet` in ChatGPT, then comment `@codex review` on
+   https://github.com/novaboostlabs/TruckerNet/pull/1 (review-only, base `codex-review-base` at
+   `f8916af`; never merge it — `main` already has the code; close it when done).
+6. **Android (parked by user):** `ANDROID_API_KEY` empty → upgrade buttons dead on Android; create Play
+   products at $19.99/$179.99 when resuming.
+
+**🤖 Running automatically:**
+- **Supabase keep-alive routine** "Keep TruckerNet Supabase awake" (trigger `trig_01LMzE73qsmes4RQ8QeG7b1w`):
+  Mon + Thu 15:59 UTC, fresh session on the personal **TruckerNet** cloud environment, pings
+  `yhgluoeivobniifgbazy.supabase.co` (REST + auth health) with the anon key saved as a network
+  secret on that environment; push + email after each run. Free-plan projects pause after 7 idle days.
+- The **TruckerNet** cloud environment also holds a read-only **PostHog personal API key**
+  (`us.posthog.com`, project id `485860`) — rerun analytics with HogQL via
+  `POST /api/projects/485860/query/`.
+
+**📊 Usage snapshot (PostHog, 2026-11-08):** ~25 real users since launch (excl. founder testing + Apple
+review), 18 of them in August; near-zero activity since mid-Oct. Of 25: 9 finished onboarding, 4
+signed up, 3 logged a load, 2 saw the paywall, **0 paying**. → Onboarding is the bottleneck, not price.
+
+**➡️ Recommended next work (ranked; full backlog in §0.8):**
+1. **Activation:** verdict-first onboarding (Check Load on estimated costs right after the walkthrough;
+   expenses/miles become "make it yours" steps) + ask for the account after the first result.
+2. **Funnel events** fired in a different order than the screens → fake drop-offs in PostHog (§0.8 B).
+   Fix before spending on ads.
+3. Keyboard in page-sheet forms (fix ready — `automaticallyAdjustKeyboardInsets` — pending device check).
+4. Android purchase guard; crowdsourced rate/broker data hardening (legal risk); smaller math gaps
+   (load dated by booking not delivery; missed fuel receipt skews CPM; factoring/dispatch % unmodeled).
+
+**🧰 Tools & conventions (don't break these):**
+- `npm run qa:layout` — every screen × en/es/zh/pa × 17 phones (~18 min), report in
+  `qa/out/<run>/report.md`; run before shipping any screen change. See `qa/layout/README.md`. Its harness
+  (`src/qa/`) is gated on `EXPO_PUBLIC_QA_HARNESS=1` + web; **never set that flag in eas.json/app.json**
+  (a test enforces it).
+- Import `Text`/`TextInput` from `src/ui/Text` (caps text scaling); use `useWindowDimensions`, never
+  `Dimensions.get`; no fixed widths ≥ 300 pt — all enforced by `test/conventions.test.ts`.
+- New UI strings need all four locales (`test/i18n.test.ts` enforces key + `{{var}}` parity).
+- Per-load money math lives in `src/lib/loadEconomics.ts` (one source of truth).
+
+---
+
+# 📜 Older status blocks (historical — kept for context)
 
 _Last updated: 2026-07-31 — **🎉 LIVE ON THE APP STORE (v1.0.0/build 11). v1.1.0/build 13
 built correctly and its "What's New" text (en/es/zh/pa) was prepared — confirm with the
 user whether they actually pressed Submit for Review in App Store Connect before doing
 anything else iOS-related.** Android is mid-setup, blocked on one code change.
 
-**START HERE IN A NEW CHAT.**
+**🆕 2026-10-07 — full-codebase audit + fix batch on branch `claude/truckernet-new-models-mlwz9i`
+(since merged to `main`).** 4 parallel audits (net-pay math, IFTA/fuel, sync/security,
+monetization/activation); ~20 confirmed bugs fixed, a real test suite added (`npm test`,
+42 tests, runs the real `database.ts` on node:sqlite). All JS-only → ships via
+`eas update --channel production` once merged to `main` (reaches 1.1.0 installs only).
+**Q3 IFTA is due Oct 31 — the fuel-entry fixes matter to drivers right now.** Remaining
+audit findings, ranked, are in **§0.8**. Work-log entry dated 2026-10-07 has details.
+
+**(Status as of 2026-07-31 — superseded by the START HERE block at the top.)**
 
 **iOS:**
 - v1.0.0/build 11 is live and approved. Nothing to do here.
@@ -176,12 +254,129 @@ See §6 Work Log for full history, newest first._
 
 ---
 
+## 0.8 🔎 AUDIT BACKLOG (opened 2026-10-07) — confirmed findings NOT yet fixed
+
+From the 2026-10-07 four-track audit. Everything here was traced in code; items marked
+(RAN) were reproduced against the real database layer. Fixed items are in the work log.
+Ordered by leverage.
+
+### A. Ship-blocking for Android / revenue
+1. **`ANDROID_API_KEY` is still `''`.** On Android the paywall shows fallback prices for
+   products that don't exist and "please update" on tap; a free driver at 15 loads has
+   no way to pay. Before the Play release: fill the key (JS constant → OTA-able) AND add a
+   `purchasesAvailable` guard that hides upgrade prompts / lifts the cap when false.
+   RevenueCat reports Android trial eligibility as UNKNOWN — read
+   `defaultOption.freePhase` instead or the Play trial never shows.
+2. **Paying users shown as free when offline at cold start.** In `SubscriptionContext`
+   the customer-info listener and price fetch sit after `await getCustomerInfo()` in one
+   try; if it throws (truck stop, no signal) the listener is never attached and nothing
+   retries — Pro users hit the load cap and the paywall all session. Attach the listener
+   right after `configure`, retry on app-active, cache last-known Pro.
+3. **Paywall legal copy (Apple 3.1.2):** no auto-renew/24-hour-cancel sentence; trial line
+   shows even when not trial-eligible; "7-Day" hardcoded; feature list sells "Full history"
+   and "Cross-device sync", which free users already have.
+
+### B. Measurement (fix BEFORE scaling the $750/mo ad test)
+4. **The §0.7 funnel order doesn't match the code.** `welcome_completed` fires on the
+   language screen (before the walkthrough); profile setup runs AFTER sign-up. A PostHog
+   funnel in the §0.7 order shows fake ~0% steps. Real order: welcome_completed →
+   onboarding_started → onboarding_expenses_completed → onboarding_result_completed →
+   user_signed_up → onboarding_profile_completed → check_load_used → load_added → …
+   Also missing: per-screen onboarding events (fuel/miles), `walkthrough_skipped`;
+   slide 1 never fires `walkthrough_slide_viewed`.
+5. `check_load_used` never fires on Check Load → "Log this load" (the best path) —
+   the button bypasses `handleClose`. `onboarding_started` fires from render (repeats).
+6. Turn on RevenueCat → PostHog server events: client-side `subscription_purchased` is a
+   trial start, not revenue. (Cancel-counted-as-purchase is FIXED 2026-10-07.)
+
+### C. Money math still open
+7. ~~**Deadhead to pickup is never costed.**~~ ✅ **FIXED 2026-10-07** (see work log).
+   **USER ACTION: apply `supabase/migrations/2026-10-07_loads_deadhead_miles.sql`** —
+   until then deadhead miles stay on-device (sync retries without the column, so
+   backups keep working).
+8. **Load date = booking date, never the delivery date** (RAN). A load booked Sep 26 and
+   driven Oct 1–3 counts toward Q3 IFTA, last week's P&L and the wrong goal period.
+   Allow future dates for upcoming loads and/or stamp a delivered date on completion.
+9. **Labels invite the old double-count reading**: Check Load shows NET RPM labeled
+   "Your Rate Per Mile" beside "Your Break-Even"; History AVG RPM and share card $/MI are
+   net; Dashboard hero /mi is gross. Put gross RPM next to break-even, call net "margin".
+10. History week net includes upcoming/in-progress loads; Dashboard counts completed only
+    — same week shows $2,700 vs $1,800 (RAN). Pick one definition.
+11. One missed fuel receipt understates fuel CPM (next fill's miles cover two tanks).
+    Price ÷ median MPG is more robust than Σ$/Σmi.
+12. Check Load → Add Load re-routes and replaces the driver's manual miles.
+13. Weekly P&L push content is frozen at schedule time (can show last week's numbers).
+14. Factoring / dispatch / lease % of gross isn't modeled anywhere (common real costs).
+15. Small: goal card shows a losing week as $0; `goalPeriodKey` + `getCostBreakdown` +
+    `addSingleLoadExpense` use UTC dates; Backhaul "saves ~$X" uses miles × BE instead of
+    the backhaul's gross.
+
+### D. IFTA product gaps (the app reports miles + gallons; it computes NO tax)
+16. Loads with no route geometry (typed addresses, Mapbox failure) add 0 state miles but
+    full total miles — and the IFTA screen never reconciles state miles vs total. Add a
+    "loads whose state miles ≠ total" list + endpoint fallback.
+17. State split drops water crossings (Bay Bridge, Chesapeake, Mackinac…), DC (missing from
+    the name map) and Canadian legs. Assign unmatched segments to the previous state.
+18. OCR: no unit (liters!) / range checks before gallons feed IFTA; reefer fuel and DEF
+    aren't separated. No per-user rate limit on the paid OCR edge functions.
+19. Tax-rate table (`fuelOptimizer.ts`) is a hard-coded June 2026 snapshot. Before ever
+    computing IFTA tax: public-read Supabase `ifta_rates(year, quarter, jurisdiction,
+    rate, surcharge, as_of)`, refuse to compute without the quarter's rates.
+20. A calendar date picker on Fuel Entry (back-dating is one day per tap — ~84 taps to
+    reach mid-July). Scanned receipts now carry their own date, manual entry doesn't.
+
+### E. Backend / security (verify against the LIVE Supabase project first)
+21. **Crowdsourced pool can be poisoned by one user**: `rate_reports` insert is
+    `WITH CHECK (true)` with no contributor id or caps; `broker_reports` has no CHECK
+    constraints and a 3-report mean — three inserts can give any real MC an "F" (legal
+    exposure). Fix: SECURITY DEFINER submit RPC with per-contributor caps + validation;
+    serve aggregates only via RPC (median, ≥3 distinct contributors); broker names from
+    FMCSA. Also: raw pool readable by any account (bypasses Pro), and sharing is opt-OUT
+    while the PRD says opt-in.
+22. Paid OCR callable without limit by any signed-up account (no quota, no server-side
+    entitlement check). Add `ocr_usage` + daily caps; set an Anthropic spend limit.
+23. Multi-device sync never converges (local-wins pull never updates existing rows; every
+    push upserts every row). Needs `updated_at` + soft deletes + last-write-wins per row.
+24. Returning user who does guest onboarding then signs into an existing account gets
+    expenses MERGED (two truck payments → inflated break-even). Ask which set to keep.
+25. BOL photo upload failure stores a temp `file://` path that is never retried.
+26. delete-account: `storage.list` pages at 100 files; `user_expenses` deleted by `id`
+    instead of `user_id`; email logged.
+27. Small: users can UPDATE their own `subscription_tier`; `load_expenses` insert doesn't
+    check load ownership; `handle_new_user` lacks `set search_path`; bol-photos bucket has
+    no size/MIME limit; Google OAuth uses implicit flow (switch to PKCE).
+28. PROJECT_PLAN contradiction to resolve: header says all migrations incl. RLS hardening
+    are applied, but §5.7-H still lists `core_tables_rls.sql` + OCR redeploy unchecked.
+    Run `select * from pg_policies` on prod to settle it.
+
+### F. Activation / conversion (judgment calls — founder decides)
+29. **Verdict first.** 11 screens + 4 required numbers + an account before the first
+    "this load pays you $X". Let a new driver run Check Load on seeded estimates (labeled
+    "Estimated") right after the walkthrough; turn fuel/expenses/miles into "make it
+    yours" steps that visibly re-price the same load. All OTA-able.
+30. Ask for the account after the value (at "Log this load" / "Back up my numbers");
+    lead with Sign in with Apple; email OTP code instead of a confirm link.
+31. Offer the trial at the first verdict (one-time, dismissible, built around that load's
+    blurred fair-market range). Today nobody sees a trial offer at peak intent.
+32. Make IFTA the quarterly conversion moment: the free IFTA tab shows a real teaser
+    ("Q3: 11,240 mi in 7 states · report ready", table blurred) and the Oct 17 reminder
+    deep-links to it. Every driver hits an IFTA deadline 4×/year.
+33. `expo-speech-recognition` ships (mic + speech permissions, Android RECORD_AUDIO) but
+    voice input was never built. Remove it before the Play listing (one less permission
+    to justify) unless voice is next. Native change → next build.
+
+### G. Platform
+34. Expo SDK 54 → current is SDK 56 (RN 0.85). Not urgent (Android target API 36 is
+    already met for the Aug 31, 2026 Play deadline); plan it as its own native release.
+
+---
+
 ## 0.7 🚀 POST-LAUNCH PRIORITIES (opened 2026-07-29, day 1 of being live)
 
 The build phase is over. Everything below serves one question: **do drivers who
 install actually reach the paywall and convert?** Ordered by leverage.
 
-**Reality check on the North Star:** $50K MRR ÷ $34.99 ≈ **1,430 paying subscribers**
+**Reality check on the North Star:** $50K MRR ÷ $19.99 ≈ **2,500 paying subscribers** (was ≈1,430 at the old $34.99)
 (fewer if annual mixes in). The near-term milestone is **the first 100 payers**, not
 1,430. Everything here is about learning what converts before spending to scale it.
 
@@ -249,9 +444,9 @@ Chosen channels:
   targeted, physically where the buyer already is.
 - **ASO** (see §4 below).
 
-**Unit economics to hold ad spend against:** at $34.99/mo and Apple's 15% Small
-Business Program cut, net ≈ **$29.74/subscriber/month**. $750/mo of ad spend needs
-**~25 net-new subscribers/month just to break even in month one** (better once you
+**Unit economics to hold ad spend against:** at $19.99/mo and Apple's 15% Small
+Business Program cut, net ≈ **$16.99/subscriber/month** (was $29.74 at $34.99). $750/mo of ad spend needs
+**~44 net-new subscribers/month just to break even in month one** (better once you
 credit lifetime value across months, worse if churn is high). Track CAC per channel in
 PostHog against `subscription_purchased` before scaling any channel up.
 
@@ -299,7 +494,7 @@ In progress 2026-07-29. Android surfaces a second store's worth of organic searc
 Full strategic detail in memory file `enterprise-strategy.md`. Key points:
 
 **Tier roadmap:**
-- **Driver Pro** ($34.99/mo) → $5–10M ARR — individual owner-operators. Building now.
+- **Driver Pro** ($19.99/mo; $34.99 until 2026-12-02) → $5–10M ARR — individual owner-operators. Building now.
 - **Fleet** ($89.99–149.99/mo, 2–10 trucks) → $25–50M ARR. Adds fleet dashboard,
   combined IFTA, dispatcher view, per-driver break-even.
 - **Enterprise** ($199–699/mo, 11–100+ trucks) → $50–100M ARR. Adds accounting
@@ -1211,7 +1406,7 @@ workflow (backlog #19), and a haptics pass on upgrade/purchase/main CTAs.
 - [ ] **`paywall_shown` → `subscription_purchased`** — this ratio is the business.
 - [ ] **`load_limit_hit`** — is the 15-load free cap actually driving upgrades?
 - [ ] Milestone to aim at: **first 100 paying subscribers.** ($50K MRR ≈ 1,430 subs
-      at $34.99 — not the near-term target.)
+      at $34.99; ≈2,500 at $19.99 — not the near-term target.)
 
 ## 🟢 4. Distribution — founder-anonymous by design
 > Hard constraint: no face, no podcasts, no partnerships. Don't re-propose those.
@@ -1220,8 +1415,8 @@ workflow (backlog #19), and a haptics pass on upgrade/purchase/main CTAs.
       have strict self-promo rules and there are only a handful of communities that
       matter, so a ban is unrecoverable.
 - [ ] **Trucker Facebook groups** — message the admin for permission before linking.
-- [ ] **ChatGPT ads (~$25/day ≈ $750/mo).** Hold it to a number: at $34.99 with
-      Apple's 15% Small Business cut you net ~$29.74/sub, so this needs **~25 net-new
+- [ ] **ChatGPT ads (~$25/day ≈ $750/mo).** Hold it to a number: at $19.99 with
+      Apple's 15% Small Business cut you net ~$16.99/sub, so this needs **~44 net-new
       subs/month to break even in month one.** Give it 30 days, then scale or kill.
 - [ ] **Instagram / TikTok ads** — static and carousel creative only, no video needed.
       Same measure-then-decide discipline.
@@ -1652,6 +1847,242 @@ modules, app.json, permissions) still need a full `eas build`.
 ---
 
 ## 6. Work Log (newest first)
+
+### 2026-12-02 — PRICE CHANGE (user decision): $19.99/mo · $179.99/yr
+
+User decided $34.99/mo was too much for a new, unproven app. **New prices: $19.99/month,
+$179.99/year** (= $15/mo, 25% off; user picked the recommended annual option). 7-day trial
+unchanged. Context given: price isn't today's bottleneck — only 2 of ~25 real users ever reached
+the paywall (onboarding drop-off is), so don't expect an immediate conversion jump.
+
+Code: paywall fallback prices → $19.99 / $179.99 (real prices always come live from the store via
+RevenueCat; the savings badge computes itself → "Save 25%"). Docs updated: REVENUECAT_SETUP.md,
+PRD.md, forward-looking numbers here (North Star ≈ 2,500 subs; net ≈ $16.99/sub after Apple's
+15%; $750/mo ads ≈ 44 subs/mo to break even). Historical log entries left as written.
+
+**USER ACTIONS (the price only changes once these are done):**
+1. App Store Connect → TruckerNet → Subscriptions → TruckerNet Pro → Monthly → Subscription
+   Prices → change to **$19.99** (US base; let Apple equalize other countries; start today).
+   Annual → **$179.99**. No current subscribers, so the "existing subscribers" choice doesn't
+   matter. The app picks up new prices automatically (no update needed; can take ~1 hour).
+2. App Store description: it states **$299.99/yr** — a price mismatch is a Guideline 2.3.2
+   issue (the guideline behind builds 10–11). In the next version submission, update it, or
+   better, remove explicit prices from the description (the store shows them anyway).
+3. truckernet.app pricing section still says $34.99 / $299.99 — update it.
+4. RevenueCat: nothing to change (prices come from the stores). Android: create the Play
+   products at $19.99 / $179.99 when that launch resumes.
+
+### 2026-12-01 (later) — Repeatable layout sweep: every screen × every language × 17 phones
+
+User asked for a sweep in every language, made repeatable, across every phone dimension, and
+asked whether code could "just adhere to every screen size". Answer given: no single switch —
+RN layouts are flexbox-responsive already; breakage comes from specific choices (fixed widths,
+one-line labels, non-scrolling screens), so the fix is rules + automated enforcement. Auto-
+scaling libraries were advised against (they shrink text on small phones and fight Dynamic Type).
+
+**`npm run qa:layout`** (qa/layout/, README there): starts the web build with
+`EXPO_PUBLIC_QA_HARNESS=1`, drives all 27 screens/flows in en/es/zh/pa at 17 sizes (every
+distinct iPhone class Display Zoom 320 → 16/17 Pro Max 440 incl. iPhone Air, + 4 common
+Android sizes; usable area after notch/home bar), at every scroll position, 4 parallel workers;
+writes qa/out/<run>/report.md + screenshots; exit 1 on issues. Navigation is driven by the
+translation files. Resize-in-place validated identical to fresh loads (`--fresh`). Full run =
+1,836 checks in ~18 min. Harness (src/qa): in-browser SQLite (sql.js) + seeded driver + sign-in
+skip for `?qa`, gated on the env flag AND Platform.OS === 'web'; web DB imported platform-
+resolved so sql.js never enters native bundles. Guardrail tests (test/conventions.test.ts): no
+`Dimensions.get`, no fixed width/minWidth ≥ 300 in UI, harness only on QA web builds, no build
+profile enables it, seed reachable only from the gated entry.
+
+**Bugs found & fixed:** tab bar labels were hard-coded English in every language (now
+translated, es "Diésel"; cells grow with label); Add Load free-plan counter cut to "Te quedan
+3 de 15 …" on 13/17 phones in Spanish (now 2 lines); Fuel tab "Registrar Recarga" button ran
+off-screen at 320 (header wraps); History "Semana · Mes · Todo el Tiempo" chips ran off-screen
+at 320 (wrap + tighter); analytics chart / grid / splash read window size once at module load
+(now live). Checker false positives fixed: inline wrapped links measured per line box;
+shrink-to-fit text marked `data-fit` on web (browser can't shrink it); rows scrolling under a
+fixed header ignored.
+
+Spanish wording: every "gasolina" (gasoline — wrong for diesel trucks; 9 strings incl. the
+Fuel title, onboarding fuel step, CPM labels, load cost) is now "diésel", matching the tab.
+Re-swept es onboarding/home/fuel/load-detail × 17 phones: PASS.
+
+### 2026-12-01 — Automated layout sweep: every screen × 8 iPhone sizes (user-requested)
+
+User asked for Playwright simulations across iPhone sizes to verify nothing is cut off,
+stretched or warped. Rebuilt the temporary QA harness (real DB via sql.js + seeded driver with
+stress data: long city/broker/expense names, a $12,345 load, a losing load; auth bypassed via
+`?qa`; NOT committed) and an **automated in-page checker** run at every scroll position:
+offscreen-x, clipped by a container, "…"-truncated text, squashed (char-per-line) text,
+text-on-text / text-under-button collisions, distorted images, page h-scroll, and
+**unreachable** content (past the edge of a non-scrolling screen — content inside a scroller
+is reachable and NOT flagged; self-tested on synthetic pages). Native-equivalence tweaks:
+inputs get `min-width:0` (browsers give <input> ~20ch; native TextInput has none); only
+elements topmost at their own centre count (ignores screens parked offscreen and content
+under sheets/tab bar).
+
+**Coverage:** 27 flows × 8 sizes = 216 runs, 0 navigation failures — language, 4 walkthrough
+slides, sign-in/up, all 6 onboarding steps, Dashboard, Check Load + Add Load + Fuel Entry +
+Add Expense filled with long values, Fuel, IFTA, Expenses, Expense Review, History
+(month/all-time), Settings, Load Detail, Paywall. Sizes (usable viewport = screen minus notch +
+home indicator): Display Zoom 320×625, SE 375×647, 13 mini 375×728, 13/14 390×763,
+15/16 393×759, 16 Pro 402×778, 15 Pro Max 430×839, 16 Pro Max 440×860.
+
+**Found and fixed:**
+- History rows clipped the AMOUNT itself ("+$2,113.9") and cut lanes ("Bakersfield → Ph…") at
+  390 pt — rows now show whole dollars (like Dashboard; Load Detail keeps cents).
+- Lane / expense / fuel titles on Dashboard + History, Load Detail title, Expense Review labels
+  now wrap instead of "…" (long lanes were cut even on a Pro Max). Addresses, Load Detail expense
+  labels and the Add Expense attach-row wrap to 2 lines. Meta lines wrap under the status pill.
+- Settings: right-hand values ("$6,500 / Monthly") capped at ~48% of the row — at 320 pt they
+  crushed "Net Pay Target" into a one-word-per-line column.
+- Onboarding result button read "Start Tracking → →" (arrow in the string + icon) — arrow
+  removed from en/es/zh/pa strings.
+
+**Final result:** no offscreen, clipped, squashed, colliding, unreachable or distorted
+elements at any size. Two flags remain, both verified non-issues: Load Detail's hero net
+("+$10,919") and Add Load's "In Progress" segment show "…" only in the browser — they use
+`adjustsFontSizeToFit`, which shrinks to fit on iOS but which react-native-web doesn't
+implement; and Expense Review rows scrolling under its fixed header (normal scroll clipping).
+
+**Still needs a real device:** keyboard covering the bottom of page-sheet forms (unchanged,
+see 2026-10-13). JS-only → OTA to 1.1.0. tsc clean, 50 tests pass.
+
+### 2026-10-13 — Layout fixes for iPhone 13/15 and smaller screens (user-reported)
+
+**Report:** screens cut off / look different on iPhone 13 and 15 vs the founder's phone.
+**Root cause:** the app was laid out for a 430×932 Pro Max. An iPhone 13/15 is 390–393 pt
+wide and only ~760 pt tall once the notch + home indicator are removed; an SE is 375×647
+usable; Display Zoom renders a 15 at 320 pt wide. On top of that, nothing capped iOS Text
+Size, so every number/label scaled without limit.
+
+**How it was verified (reusable):** a throwaway QA harness (NOT committed) ran the real app on
+Expo web with the real database (sql.js) seeded with a realistic driver, auth bypassed via
+`?qa`, and Playwright captured every screen top-to-bottom at 320/375/390/393/430 widths and
+real usable heights. Before/after screenshots drove each fix. To rebuild it: alias
+`src/db/sqlite.web.ts` to sql.js (`npm i --no-save sql.js`), gate a seed + fake session on
+`?qa`, and screenshot with Playwright using `/opt/pw-browsers` Chromium.
+
+**Fixed (all JS-only → OTA to 1.1.0):**
+- **Walkthrough (first thing every new user sees):** 3 of 4 slides overflowed on 13/15 and
+  all 4 on SE — the mock card's top and the subtitle were clipped, with no way to scroll.
+  Each slide is now a vertical ScrollView sized to the pager's measured height (flex:1 inside
+  a horizontal pager sizes width, not height — the actual bug), plus a compact layout under
+  900 pt tall. All four slides now fit on 13/15 without scrolling.
+- **Dynamic Type capped app-wide:** new `src/ui/Text.tsx` (Text ×1.3, TextInput ×1.2 —
+  still honours Larger Text, blocks the 2–3× sizes that break fixed rows). All 42 files now
+  import Text/TextInput from there (React 19 ignores defaultProps, so a wrapper is the only
+  reliable default). `test/conventions.test.ts` fails if anyone imports Text from
+  react-native again. Tab labels pinned at 1×.
+- **Truncated lanes:** Dashboard + History rows cut lanes to "Dallas → A…" because the
+  status pill shared the line — pill moved to the meta line. Load Detail title (3 header
+  buttons) cut to "Atlanta → Cha…" even on Pro Max — now wraps to 2 lines; its date no
+  longer squeezes into a 4-line column beside the badges.
+- **Hero numbers** (Dashboard week net, goal card, Check Load net, Load Detail net/gross,
+  onboarding break-even): one line + shrink-to-fit (`AnimatedNumber fit`) instead of wrapping.
+- **Rows that overflowed:** Check Load header (fixed maxWidth ran under the close button),
+  break-even delta pill, fair-market value; Dashboard "vs break-even" note; onboarding
+  "Truck / Finance Payment" + REQUIRED badge (off-card in Spanish); paywall trial note +
+  trust strip; Expenses tax chips; Add Load status segments.
+- **Fixed widths:** calendar used 7×44 pt cells (Saturday clipped at ≤375 pt) → flex
+  cells; share card 320 pt → fits the screen; analytics chart 2 pt too wide.
+- **Safe areas:** tab bar was a fixed 82 pt (48 pt left for a ~54 pt icon+label on Face ID
+  phones, 30 pt wasted on SE) → 60 + bottom inset; Expense Review sheet drew under the status
+  bar (`transparent` forced full-screen) → real page sheet; Fuel Entry Save sat in the
+  home-indicator zone → bottom safe edge.
+
+**Not changed — needs a device to verify:** keyboard handling in the page-sheet forms (Check
+Load, Add Load, Add Expense, Fuel Entry, Settings). The audit found `KeyboardAvoidingView`
+under-measures inside iOS page sheets (~57 pt on a 13), which can leave the bottom of a form
+under the keyboard. Proposed fix: `automaticallyAdjustKeyboardInsets` on each form's
+ScrollView. Not shipped blind — test on a 13/15 with the keyboard up first.
+
+**Device QA before `eas update`:** walkthrough on a 13/15/SE; Settings → Display → Text Size
+at the largest non-accessibility step; Display Zoom on; Spanish. tsc clean, 50 tests pass.
+
+### 2026-10-07 (later) — Deadhead to pickup is now costed + merged to main
+
+User confirmed **1.1.0 / build 13 is LIVE**, asked to merge to `main` (done — fast-forward)
+and to fix the deadhead calculation (audit §0.8 #7). Android deferred by the user.
+
+**The bug:** Check Load / Add Load costed only pickup→delivery miles. The empty run TO the
+pickup burns the same fuel and per-mile fixed costs but was never charged, so a $1,000 /
+500 mi load at a $1.60 break-even showed **+$200 GREEN** when, 150 empty miles away, it
+really nets **−$40 RED**.
+
+**The model (deliberate):** `total_miles` stays the PAID loaded distance (broker's quoted
+rate, fair-market, rate pool, broker scorecard all keep comparing on it). New
+`loads.deadhead_miles` (local column + Supabase migration). Fuel + fixed costs are charged
+on loaded + deadhead; `net_rate_per_mile` = net ÷ miles DRIVEN, so the verdict
+(`netRPM ≥ 0.15 × BE`) ≡ "net ≥ 15% of what the load costs to run". Deadhead miles also
+count toward the miles engine, week/month P&L miles, verdict-context percentile, unlogged-
+miles comparison, and IFTA (credited to the pickup state — there's no route for the empty
+leg; correctable in Load Detail, whose state-miles check now compares against driven miles).
+
+**One source of truth:** new `src/lib/loadEconomics.ts` (`computeLoadEconomics`,
+`verdictFor`) used by Check Load, Add Load and `recalculateLoadFinancials` — the per-load
+math was previously duplicated in 5 places.
+
+**UI:** optional "Empty miles to pickup" field on Check Load and Add Load (carried over by
+"Log this load"; hidden when the entry is itself a deadhead leg). Check Load's "Your Rate
+Per Mile" next to break-even now shows gross per mile DRIVEN — the like-for-like number
+(it showed NET/mi, which invited the old double-count reading; audit §0.8 #9, Check Load
+part). A "Costed on X mi driven (Y loaded + Z empty)" line appears when deadhead > 0. Add
+Load's preview shows loaded / all-in / net RPM. Also: "Log this load" now records
+`check_load_used` (it skipped it — audit §0.8 #5, first half).
+
+**Sync safety:** push/pull retry without `deadhead_miles` if the hosted column is missing,
+so nothing breaks before the migration is applied.
+
+7 new tests (49 total). JS-only → OTA-able to 1.1.0.
+
+### 2026-10-07 — Four-track audit, test suite, and a ~20-bug fix batch
+
+Session revisiting the app ~2 months after launch. **Note:** there was no Codex connection
+in this session (no tool/CLI/key) — all findings below came from four parallel Claude audit
+passes (net-pay math, IFTA/fuel, sync/security, monetization/activation), each finding then
+re-checked against the code before acting. The 2026-07-31 verdict bug was Codex's find.
+
+**Test suite (new).** `npm test` (Vitest). `vitest.config.ts` aliases the app's
+`src/db/sqlite` wrapper to `test/support/nodeSqlite.ts` (Node's built-in `node:sqlite`), so
+the REAL `database.ts` — SQL and all — runs against an in-memory DB with a pinned clock and
+`TZ=America/Chicago`. 42 tests: break-even, miles engine, verdict, fuel chain, IFTA quarters,
+tax periods, streak, sync merge, sign-out clearing, and i18n key/{{var}} parity across
+en/es/pa/zh. Node's SQLite is strict (`DQS=0`) and immediately caught two
+double-quoted string literals in settings queries — fixed (they'd break break-even on any
+strict SQLite build). Also `npm run typecheck`.
+
+**Fixed (all JS-only, OTA-able):**
+- IFTA/fuel: scanned receipt date now used (was dropped → Sep receipts landed in Q4); no
+  silent `'TX'` fuel-state default (last fill's state, else must pick; blank when a scan
+  can't read it); back-dated fills validated against the readings around their own date
+  (`getOdometerBounds`) and miles/MPG/CPM re-derived from the odometer chain on every
+  insert/edit/delete (`recomputeFuelChain`); Fuel tab month CPM no longer averages in $0
+  fills; IFTA tab opens on the quarter being filed (`src/lib/quarters.ts`); copy no longer
+  claims "IFTA files itself" / "Never File By Hand" / "Filing-ready", disclaimer says "not
+  a tax-filing service" in-app and on the CSV.
+- Data safety: sign-out no longer wipes local data unless the backup is confirmed (was:
+  wipe after a 4s timeout even offline) — new "Not backed up yet" choice; delete-account
+  doesn't push after the server delete; `pushLoads` serialized + snapshots before awaits
+  (overlap could double cloud state_mileage); pull no longer replaces local load expenses
+  (and no longer FK-fails on a locally deleted load); sign-out also clears tax/share
+  settings + pending tombstones; completed-onboarding-but-no-account survives a cold start
+  (email-confirm flow used to wipe it) and resumes at sign-up.
+- Money math: Expenses tab stopped writing the BLENDED miles back as the stated estimate
+  (fed back into itself, dragged fuel CPM/break-even down); tax "this quarter" uses IRS
+  periods (Jun + Sep were dropped); next tax deadline includes Jan 15 + weekend roll
+  (Jun 15 2026, not a hard-coded 16th); weeks-over-break-even streak had the same
+  double-count as the old verdict; load-based monthly miles divided n loads by n−1 gaps;
+  edited loads re-judged against their own priced costs, not today's break-even; the
+  07-31 verdict backfill no longer marks itself done before a break-even exists.
+- Monetization: cancelling the App Store sheet no longer logs `subscription_purchased` (it
+  did, and closed the paywall with a success haptic) → new `purchase_cancelled` /
+  `purchase_pending`; fallback annual price $297.99 → $299.99.
+
+**Not done** — see §0.8 for the ranked remainder (Android purchase guard, offline Pro
+status, funnel event order, deadhead-to-pickup costing, load date semantics, crowdsourced
+pool hardening, OCR quotas, activation redesign). UI changes are typecheck-verified only —
+**QA on a device before `eas update`**: fuel entry (scan + back-date + state), sign-out
+offline, paywall cancel, IFTA tab default quarter.
+
 
 ### 2026-07-31 (later) — Build 12 rejected (stale checkout), build 13 correct, Android setup begun
 

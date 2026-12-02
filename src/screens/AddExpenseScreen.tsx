@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet,
-  ScrollView, KeyboardAvoidingView, Platform, Alert,
+  View, TouchableOpacity, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Alert,
 } from 'react-native';
+import { Text, TextInput } from '../ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
@@ -205,7 +205,7 @@ export default function AddExpenseScreen({ onClose, onSaved, initialDate }: Prop
                   color={linkLoad ? Colors.primary : Colors.textTertiary}
                 />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.linkRoute} numberOfLines={1}>
+                  <Text style={styles.linkRoute} numberOfLines={2}>
                     {suggestedLoad.pickup_city} → {suggestedLoad.delivery_city}
                   </Text>
                   <Text style={styles.linkMeta}>

@@ -1,8 +1,8 @@
 import React, { useCallback, useContext, useEffect, useRef, useState, useMemo } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, ScrollView,
-  Alert, TextInput, KeyboardAvoidingView, Platform, Linking, Switch, ActivityIndicator,
+  View, TouchableOpacity, StyleSheet, ScrollView, Alert, KeyboardAvoidingView, Platform, Linking, Switch, ActivityIndicator,
 } from 'react-native';
+import { Text, TextInput } from '../ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
@@ -328,7 +328,28 @@ export default function SettingsScreen({ onClose, onNavigateToExpenses, initialS
         {
           text: t('settings.signOut'),
           style: 'destructive',
-          onPress: () => { onClose(); signOut(); },
+          onPress: async () => {
+            onClose();
+            const { unsynced } = await signOut();
+            if (unsynced) confirmSignOutUnsynced();
+          },
+        },
+      ]
+    );
+  }
+
+  // Backup couldn't be confirmed (usually no signal) — signing out now would
+  // erase anything that never reached the cloud, so make that an explicit choice.
+  function confirmSignOutUnsynced() {
+    Alert.alert(
+      t('settings.signOutUnsyncedTitle'),
+      t('settings.signOutUnsyncedMsg'),
+      [
+        { text: t('settings.staySignedIn'), style: 'cancel' },
+        {
+          text: t('settings.signOutAnyway'),
+          style: 'destructive',
+          onPress: () => { signOut({ discardUnsynced: true }); },
         },
       ]
     );
@@ -1138,15 +1159,22 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
     color:      Colors.textSecondary,
     lineHeight: 16,
   },
+  // The value on the right may take at most ~half the row and wraps beyond
+  // that. Unbounded, "$6,500 / Monthly" crushed the row title into a one-
+  // word-per-line column ("Net / Pay / Tar / get") on 320-pt screens.
   rowRight: {
     flexDirection:  'row',
     alignItems:     'center',
     gap:            6,
+    flexShrink:     1,
+    maxWidth:       '48%',
   },
   rowRightLabel: {
     fontFamily: FontFamily.regular,
     fontSize:   FontSize.label,
     color:      Colors.textSecondary,
+    flexShrink: 1,
+    textAlign:  'right',
   },
 
   rowDivider: {

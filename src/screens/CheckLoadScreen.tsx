@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet,
-  ScrollView, KeyboardAvoidingView, Platform, Switch, Modal, Pressable, ActivityIndicator,
+  View, TouchableOpacity, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Switch, Modal, Pressable, ActivityIndicator,
 } from 'react-native';
+import { Text, TextInput } from '../ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,6 +23,7 @@ import { AddLoadPrefill } from './AddLoadScreen';
 import { getCommunityRate, CommunityRate, CommunityTier } from '../lib/rateReports';
 import { capture } from '../lib/analytics';
 import { maybeRequestReview } from '../lib/reviewPrompt';
+import { computeLoadEconomics, verdictFor } from '../lib/loadEconomics';
 import * as haptics from '../lib/haptics';
 import { getBrokerScorecard, BrokerScorecard } from '../lib/brokerScorecard';
 import BrokerScorecardCard from '../components/BrokerScorecardCard';
@@ -81,6 +82,9 @@ export default function CheckLoadScreen({ onClose, onLogLoad }: Props) {
 
   const [pay, setPay]           = useState('');
   const [miles, setMiles]       = useState('');
+  // Empty miles to reach the pickup. Unpaid, but costed — a cheap load 150 mi
+  // away can lose money that the same load next door would make.
+  const [deadheadMiles, setDeadheadMiles] = useState('');
   const [brokerName, setBrokerName] = useState('');
   const [brokerMC,   setBrokerMC]   = useState('');
   const [brokerScorecard, setBrokerScorecard] = useState<BrokerScorecard | null>(null);
@@ -179,31 +183,24 @@ export default function CheckLoadScreen({ onClose, onLogLoad }: Props) {
 
   const grossPay  = parseFloat(pay)   || 0;
   const loadMiles = parseFloat(miles) || 0;
+  const emptyMiles = parseFloat(deadheadMiles) || 0;
   const hasInputs = grossPay > 0 && loadMiles > 0;
 
-  const fuelCost  = loadMiles * fuelCPM;
-  const fixedCost = loadMiles * fixedCPM;
-  const netPay    = grossPay - fuelCost - fixedCost;
-  const netRPM    = loadMiles > 0 ? netPay / loadMiles : 0;
-  // Costs are ALREADY inside netRPM (netRPM = grossRPM − breakEvenRPM), so the
-  // margin over break-even IS netRPM. The old `netRPM - breakEvenRPM` subtracted
-  // costs a second time and demanded gross ≥ 2× break-even to look good —
-  // mislabeling genuinely profitable loads red (found in external review 2026-07-31).
+  // Shared with Add Load + the database, so the same load nets the same everywhere.
+  const econ = computeLoadEconomics({
+    gross: grossPay, loadedMiles: loadMiles, deadheadMiles: emptyMiles, fuelCPM, fixedCPM,
+  });
+  const { netPay, netRPM, allInRPM, drivenMiles } = econ;
+  // Costs are ALREADY inside netRPM, so the margin over break-even IS netRPM
+  // (= all-in RPM − break-even). Subtracting break-even again double-counts
+  // costs (external review 2026-07-31).
   const deltaRPM  = netRPM;
 
   const hasBreakEven = breakEvenRPM > 0;
 
-  let verdict: Verdict = 'red';
-  if (hasBreakEven) {
-    // Green = gross clears break-even with a 15% cushion (netRPM ≥ 0.15×BE);
-    // amber = profitable but thin; red = loses money.
-    // >= matches Add Load exactly, so both screens agree at the boundary.
-    if (netRPM >= breakEvenRPM * 0.15)   verdict = 'green';
-    else if (netRPM >= 0)                verdict = 'amber';
-    else                                 verdict = 'red';
-  } else {
-    verdict = netPay > 0 ? 'green' : 'red';
-  }
+  // Green = clears break-even with a 15% cushion; amber = profitable but thin;
+  // red = loses money. Without a break-even, all we can say is net > 0.
+  const verdict: Verdict = verdictFor(netRPM, breakEvenRPM) ?? (netPay > 0 ? 'green' : 'red');
 
   const isBackhaulRescue = backhaul && verdict === 'red';
 
@@ -246,7 +243,7 @@ export default function CheckLoadScreen({ onClose, onLogLoad }: Props) {
   function handleClose() {
     if (hasInputs) {
       capture('check_load_used', {
-        verdict, load_type: loadType, miles: loadMiles,
+        verdict, load_type: loadType, miles: loadMiles, deadhead_miles: emptyMiles,
         gross_pay: grossPay, net_pay: netPay, is_backhaul: backhaul,
       });
       // The app's aha moment: the driver just got a real verdict. Deliberately
@@ -266,7 +263,7 @@ export default function CheckLoadScreen({ onClose, onLogLoad }: Props) {
 
         {/* Header */}
         <View style={styles.header}>
-          <View>
+          <View style={styles.headerText}>
             <Text style={styles.eyebrow}>{t('checkLoad.title').toUpperCase()}</Text>
             <Text style={styles.title}>{t('checkLoad.subtitle')}</Text>
             <AccentRule style={{ marginTop: 8 }} />
@@ -349,6 +346,23 @@ export default function CheckLoadScreen({ onClose, onLogLoad }: Props) {
             </View>
           )}
 
+          {/* Deadhead to pickup — unpaid miles that still cost fuel + wear */}
+          <Text style={[styles.fieldLabel, { marginTop: 18 }]}>
+            {t('checkLoad.deadheadMiles')} <Text style={styles.optional}>({t('common.optional').toLowerCase()})</Text>
+          </Text>
+          <View style={styles.inputCard}>
+            <TextInput
+              style={styles.bigInput}
+              value={deadheadMiles}
+              onChangeText={(v) => setDeadheadMiles(cap(v, 3000))}
+              keyboardType="decimal-pad"
+              placeholder="0"
+              placeholderTextColor={Colors.textTertiary}
+            />
+            <Text style={styles.inputSuffix}>mi</Text>
+          </View>
+          <Text style={styles.addrHint}>{t('checkLoad.deadheadHint')}</Text>
+
           {/* Load type */}
           <Text style={[styles.fieldLabel, { marginTop: 18 }]}>{t('checkLoad.loadType')}</Text>
           <TouchableOpacity style={styles.dropdown} onPress={() => setTypeOpen(true)} activeOpacity={0.8}>
@@ -422,14 +436,23 @@ export default function CheckLoadScreen({ onClose, onLogLoad }: Props) {
               </View>
 
               <Text style={styles.netLabel}>{t('checkLoad.result.netPay')}</Text>
-              <Text style={[styles.netValue, { color: netPay >= 0 ? Colors.primary : Colors.danger }]}>
+              <Text
+                style={[styles.netValue, { color: netPay >= 0 ? Colors.primary : Colors.danger }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.55}
+                maxFontSizeMultiplier={1.2}
+              >
                 {netPay < 0 ? '-' : ''}${money(Math.abs(netPay))}
               </Text>
 
               <View style={styles.statsRow}>
                 <View style={styles.statCell}>
+                  {/* Gross per mile DRIVEN — the like-for-like number to hold
+                      against break-even (was net/mi, which read as if it
+                      should clear break-even on its own). */}
                   <Text style={styles.statLabel}>{t('checkLoad.result.ratePerMile')}</Text>
-                  <Text style={styles.statValue}>${netRPM.toFixed(3)}</Text>
+                  <Text style={styles.statValue}>${allInRPM.toFixed(3)}</Text>
                 </View>
                 <View style={styles.statSep} />
                 <View style={styles.statCell}>
@@ -451,6 +474,16 @@ export default function CheckLoadScreen({ onClose, onLogLoad }: Props) {
                       : t('checkLoad.result.belowBreakEven', { amount: `$${Math.abs(deltaRPM).toFixed(3)}` })}
                   </Text>
                 </View>
+              )}
+
+              {emptyMiles > 0 && (
+                <Text style={styles.verdictCtx}>
+                  {t('checkLoad.result.drivenNote', {
+                    driven:   Math.round(drivenMiles).toLocaleString(),
+                    loaded:   Math.round(loadMiles).toLocaleString(),
+                    deadhead: Math.round(emptyMiles).toLocaleString(),
+                  })}
+                </Text>
               )}
 
               {/* Personal ranking — the fixed verdict bar says "clears YOUR
@@ -527,9 +560,16 @@ export default function CheckLoadScreen({ onClose, onLogLoad }: Props) {
           <TouchableOpacity
             style={[styles.logBtn, !hasInputs && styles.logBtnDisabled]}
             onPress={() => {
+              // This path skips handleClose, so it used to never record the
+              // verdict — under-counting check_load_used on the best path.
+              capture('check_load_used', {
+                verdict, load_type: loadType, miles: loadMiles, deadhead_miles: emptyMiles,
+                gross_pay: grossPay, net_pay: netPay, is_backhaul: backhaul, logged: true,
+              });
               onLogLoad?.({
                 grossPay:    pay,
                 miles:       miles,
+                deadheadMiles,
                 milesAuto,
                 pickupText:  pickup,
                 deliveryText: delivery,
@@ -608,7 +648,10 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
     paddingHorizontal: Spacing.screenH, paddingTop: 12, paddingBottom: 16,
   },
   eyebrow: { ...sectionLabel(Colors), fontFamily: FontFamily.monoSemiBold, marginBottom: 4 },
-  title:   { fontFamily: FontFamily.monoBold, fontSize: FontSize.subtitle, color: Colors.textPrimary, maxWidth: 260, letterSpacing: -0.4 },
+  // flex:1 (not a fixed maxWidth) so the title wraps before the close button
+  // instead of running under it on narrow / zoomed screens.
+  headerText: { flex: 1, marginRight: 12 },
+  title:   { fontFamily: FontFamily.monoBold, fontSize: FontSize.subtitle, color: Colors.textPrimary, letterSpacing: -0.4 },
   closeBtn: {
     width: 38, height: 38, borderRadius: Radius.sm,
     backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border,
@@ -696,7 +739,7 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start',
     borderRadius: Radius.pill, paddingHorizontal: 12, paddingVertical: 7,
   },
-  deltaText: { fontFamily: FontFamily.monoSemiBold, fontSize: FontSize.label },
+  deltaText: { fontFamily: FontFamily.monoSemiBold, fontSize: FontSize.label, flexShrink: 1 },
   verdictCtx: {
     fontFamily: FontFamily.monoRegular, fontSize: FontSize.caption,
     color: Colors.textSecondary, marginTop: 8, letterSpacing: 0.2,
@@ -717,7 +760,7 @@ const makeStyles = (Colors: ThemeColors) => StyleSheet.create({
     marginTop: 16, paddingTop: 14, borderTopWidth: 1, borderTopColor: Colors.borderSubtle,
   },
   fairLabel: { fontFamily: FontFamily.regular, fontSize: FontSize.label, color: Colors.textSecondary, flex: 1, marginRight: 12 },
-  fairValue: { fontFamily: FontFamily.monoSemiBold, fontSize: FontSize.body, color: Colors.textPrimary },
+  fairValue: { fontFamily: FontFamily.monoSemiBold, fontSize: FontSize.body, color: Colors.textPrimary, flexShrink: 1, textAlign: 'right' },
 
   communityRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 8 },
   communityText: { fontFamily: FontFamily.monoRegular, fontSize: FontSize.caption, color: Colors.primary },
