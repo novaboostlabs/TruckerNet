@@ -10,11 +10,81 @@
 > **Build Order Status** table. Keep statuses honest: ✅ done, ◐ partial,
 > ✗ not started.
 >
-> **⚙️ Branch workflow (IMPORTANT):** Development happens on
-> `claude/truckernet-project-files-khoqlv`, but the user's Expo app builds from
-> **`main`**. After each chunk of work, **fast-forward `main` to the feature
+> **⚙️ Branch workflow (IMPORTANT):** Work happens on a `claude/...` feature branch
+> (latest: `claude/truckernet-new-models-mlwz9i`), but the user's Expo app builds
+> from **`main`**. After each chunk of work, **fast-forward `main` to the feature
 > branch and push `main`** so the user's build always reflects the latest.
 > (Decided 2026-06-19 after changes weren't appearing because `main` was stale.)
+
+---
+
+# 🚦 START HERE — current state as of 2026-12-02 (supersedes the older status blocks below)
+
+**Code:** everything is on `main` (last commit `84f428e`), working tree clean. Live on the App
+Store: **v1.1.0 / build 13** (user-confirmed). **All work since 2026-10-07 is JS-only and NOT yet
+shipped to users** — it reaches 1.1.0 installs via `eas update --channel production` once the user
+checks it on a phone. Checks: `npm run typecheck` (clean), `npm test` (55 tests), and
+`npm run qa:layout` (see below).
+
+**What's in `main` but not yet in users' hands** (details in the work log, newest first):
+- 2026-12-02 **Price lowered to $19.99/mo · $179.99/yr** (code fallbacks + docs; store not yet changed).
+- 2026-12-01 Layout: every screen verified in en/es/zh/pa on 17 phone sizes; tab bar translated;
+  Spanish "gasolina" → "diésel"; repeatable sweep tool; guardrail tests.
+- 2026-10-13 Layout fixes for iPhone 13/15 + smaller (walkthrough, capped text scaling, rows, safe areas).
+- 2026-10-07 Deadhead-to-pickup costing; ~20 audit bug fixes (IFTA/fuel, sync data-loss, money math,
+  purchase-cancel tracking); test suite.
+
+**⏳ Waiting on the USER (in priority order):**
+1. **Device check, then ship:** on an iPhone 13/15 — walkthrough, Home, Check Load, History; type in a
+   pop-up form (does the keyboard cover Save?); Settings → Display & Brightness → Text Size up. Then
+   `eas update --channel production` (build from a current checkout — see the build-12 note below).
+2. **App Store Connect price change:** TruckerNet Pro → Monthly **$19.99**, Annual **$179.99**.
+3. **App Store description** still says $299.99/yr (Guideline 2.3.2 risk): fix or remove prices in the
+   next version submission. **truckernet.app** pricing section also still says $34.99/$299.99.
+4. **Supabase:** apply `supabase/migrations/2026-10-07_loads_deadhead_miles.sql` (until then empty
+   miles don't sync; the app retries without the column, so nothing breaks).
+5. **Codex review:** the Codex GitHub app never responded on PR #1 — enable Codex code review for
+   `novaboostlabs/TruckerNet` in ChatGPT, then comment `@codex review` on
+   https://github.com/novaboostlabs/TruckerNet/pull/1 (review-only, base `codex-review-base` at
+   `f8916af`; never merge it — `main` already has the code; close it when done).
+6. **Android (parked by user):** `ANDROID_API_KEY` empty → upgrade buttons dead on Android; create Play
+   products at $19.99/$179.99 when resuming.
+
+**🤖 Running automatically:**
+- **Supabase keep-alive routine** "Keep TruckerNet Supabase awake" (trigger `trig_01LMzE73qsmes4RQ8QeG7b1w`):
+  Mon + Thu 15:59 UTC, fresh session on the personal **TruckerNet** cloud environment, pings
+  `yhgluoeivobniifgbazy.supabase.co` (REST + auth health) with the anon key saved as a network
+  secret on that environment; push + email after each run. Free-plan projects pause after 7 idle days.
+- The **TruckerNet** cloud environment also holds a read-only **PostHog personal API key**
+  (`us.posthog.com`, project id `485860`) — rerun analytics with HogQL via
+  `POST /api/projects/485860/query/`.
+
+**📊 Usage snapshot (PostHog, 2026-11-08):** ~25 real users since launch (excl. founder testing + Apple
+review), 18 of them in August; near-zero activity since mid-Oct. Of 25: 9 finished onboarding, 4
+signed up, 3 logged a load, 2 saw the paywall, **0 paying**. → Onboarding is the bottleneck, not price.
+
+**➡️ Recommended next work (ranked; full backlog in §0.8):**
+1. **Activation:** verdict-first onboarding (Check Load on estimated costs right after the walkthrough;
+   expenses/miles become "make it yours" steps) + ask for the account after the first result.
+2. **Funnel events** fired in a different order than the screens → fake drop-offs in PostHog (§0.8 B).
+   Fix before spending on ads.
+3. Keyboard in page-sheet forms (fix ready — `automaticallyAdjustKeyboardInsets` — pending device check).
+4. Android purchase guard; crowdsourced rate/broker data hardening (legal risk); smaller math gaps
+   (load dated by booking not delivery; missed fuel receipt skews CPM; factoring/dispatch % unmodeled).
+
+**🧰 Tools & conventions (don't break these):**
+- `npm run qa:layout` — every screen × en/es/zh/pa × 17 phones (~18 min), report in
+  `qa/out/<run>/report.md`; run before shipping any screen change. See `qa/layout/README.md`. Its harness
+  (`src/qa/`) is gated on `EXPO_PUBLIC_QA_HARNESS=1` + web; **never set that flag in eas.json/app.json**
+  (a test enforces it).
+- Import `Text`/`TextInput` from `src/ui/Text` (caps text scaling); use `useWindowDimensions`, never
+  `Dimensions.get`; no fixed widths ≥ 300 pt — all enforced by `test/conventions.test.ts`.
+- New UI strings need all four locales (`test/i18n.test.ts` enforces key + `{{var}}` parity).
+- Per-load money math lives in `src/lib/loadEconomics.ts` (one source of truth).
+
+---
+
+# 📜 Older status blocks (historical — kept for context)
 
 _Last updated: 2026-07-31 — **🎉 LIVE ON THE APP STORE (v1.0.0/build 11). v1.1.0/build 13
 built correctly and its "What's New" text (en/es/zh/pa) was prepared — confirm with the
@@ -22,14 +92,14 @@ user whether they actually pressed Submit for Review in App Store Connect before
 anything else iOS-related.** Android is mid-setup, blocked on one code change.
 
 **🆕 2026-10-07 — full-codebase audit + fix batch on branch `claude/truckernet-new-models-mlwz9i`
-(NOT yet on `main`).** 4 parallel audits (net-pay math, IFTA/fuel, sync/security,
+(since merged to `main`).** 4 parallel audits (net-pay math, IFTA/fuel, sync/security,
 monetization/activation); ~20 confirmed bugs fixed, a real test suite added (`npm test`,
 42 tests, runs the real `database.ts` on node:sqlite). All JS-only → ships via
 `eas update --channel production` once merged to `main` (reaches 1.1.0 installs only).
 **Q3 IFTA is due Oct 31 — the fuel-entry fixes matter to drivers right now.** Remaining
 audit findings, ranked, are in **§0.8**. Work-log entry dated 2026-10-07 has details.
 
-**START HERE IN A NEW CHAT.**
+**(Status as of 2026-07-31 — superseded by the START HERE block at the top.)**
 
 **iOS:**
 - v1.0.0/build 11 is live and approved. Nothing to do here.
