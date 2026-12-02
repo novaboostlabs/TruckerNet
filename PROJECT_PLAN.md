@@ -20,7 +20,7 @@
 
 # 🚦 START HERE — current state as of 2026-12-02 (supersedes the older status blocks below)
 
-**Code:** everything is on `main` (last commit `84f428e`), working tree clean. Live on the App
+**Code:** everything is on `main` (last code change `84f428e`; this handoff doc after it), working tree clean. Live on the App
 Store: **v1.1.0 / build 13** (user-confirmed). **All work since 2026-10-07 is JS-only and NOT yet
 shipped to users** — it reaches 1.1.0 installs via `eas update --channel production` once the user
 checks it on a phone. Checks: `npm run typecheck` (clean), `npm test` (55 tests), and
