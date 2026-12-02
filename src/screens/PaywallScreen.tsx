@@ -29,8 +29,8 @@ const URL_PRIVACY = 'https://truckernet.app/privacy';
 
 // Fallbacks only — real prices come live from RevenueCat (see useSubscription).
 // Used in Expo Go / before offerings load so the screen never renders blank.
-const FALLBACK_MONTHLY = { priceString: '$34.99',  price: 34.99 };
-const FALLBACK_ANNUAL  = { priceString: '$299.99', price: 299.99 };
+const FALLBACK_MONTHLY = { priceString: '$19.99',  price: 19.99 };
+const FALLBACK_ANNUAL  = { priceString: '$179.99', price: 179.99 };
 
 // Format a derived amount (per-month equivalent, savings) reusing the currency
 // symbol/placement of a store-provided localized price string, so $/€/£ all work

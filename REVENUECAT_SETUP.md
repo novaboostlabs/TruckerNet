@@ -23,8 +23,8 @@ needs to change in code except pasting your **live public SDK key**. What remain
 
 | | Product ID | Price | Trial |
 |---|---|---|---|
-| TruckerNet Pro — Monthly | `truckernet_pro_monthly` | **$34.99/mo** | 7-day free |
-| TruckerNet Pro — Annual  | `truckernet_pro_annual`  | **$297.99/yr** (~29% off) | 7-day free |
+| TruckerNet Pro — Monthly | `truckernet_pro_monthly` | **$19.99/mo** | 7-day free |
+| TruckerNet Pro — Annual  | `truckernet_pro_annual`  | **$179.99/yr** (25% off) | 7-day free |
 
 - **RevenueCat entitlement id:** `pro` (the code checks `entitlements.active['pro']`).
 - One **Offering** (mark it **current**) containing two **Packages**: Monthly + Annual.
@@ -37,8 +37,8 @@ needs to change in code except pasting your **live public SDK key**. What remain
 2. Create a **Subscription Group** (e.g. "TruckerNet Pro"). Both products live in the
    same group so users can up/downgrade between monthly/annual.
 3. Add two **Auto-Renewable Subscriptions**:
-   - `truckernet_pro_monthly` — $34.99, 1 month duration.
-   - `truckernet_pro_annual` — $297.99, 1 year duration.
+   - `truckernet_pro_monthly` — $19.99, 1 month duration.
+   - `truckernet_pro_annual` — $179.99, 1 year duration.
 4. On **each** product, add an **Introductory Offer → Free Trial → 7 days**. (Without
    this, the paywall's trial-eligibility check returns no-offer and the CTA shows
    "Subscribe" instead of "Start 7-Day Free Trial".)
@@ -51,9 +51,9 @@ needs to change in code except pasting your **live public SDK key**. What remain
 
 1. **Play Console → Your App → Monetize → Subscriptions**.
 2. Create a subscription `truckernet_pro_monthly`:
-   - Add a **base plan** (auto-renewing, monthly, $34.99).
+   - Add a **base plan** (auto-renewing, monthly, $19.99).
    - Add an **offer → free trial → 7 days**.
-3. Create `truckernet_pro_annual` the same way (yearly, $297.99, 7-day trial).
+3. Create `truckernet_pro_annual` the same way (yearly, $179.99, 7-day trial).
 4. Activate each subscription.
 
 ## Step 3 — RevenueCat dashboard
@@ -100,7 +100,7 @@ needs to change in code except pasting your **live public SDK key**. What remain
   with the sandbox account on the device, then run the dev build.
 - **Android:** add license testers in Play Console → Setup → License testing.
 - Verify on-device:
-  - Real **localized prices** render (not the `$34.99 / $297.99` fallbacks) → the
+  - Real **localized prices** render (not the `$19.99 / $179.99` fallbacks) → the
     offering loaded.
   - The **savings badge** computes from the real prices.
   - **"Start 7-Day Free Trial"** shows for a fresh sandbox account; after the trial is

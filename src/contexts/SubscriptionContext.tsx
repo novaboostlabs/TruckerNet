@@ -57,7 +57,7 @@ const MOCK_PRO_KEY = 'mock_is_pro';
 
 /** A single plan's price, sourced live from the store via RevenueCat. */
 export interface PlanPrice {
-  /** Localized, store-formatted price string (e.g. "$34.99", "34,99 €"). */
+  /** Localized, store-formatted price string (e.g. "$19.99", "19,99 €"). */
   priceString:  string;
   /** Raw numeric amount, for computing per-month equivalents and savings. */
   price:        number;

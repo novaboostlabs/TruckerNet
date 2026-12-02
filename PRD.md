@@ -637,7 +637,7 @@ All payments via **RevenueCat** (wraps Apple IAP + Google Play Billing).
 - No export, no IFTA, no analytics
 - No email reports
 
-**Driver Pro — $34.99/month or $279.99/year (save 33%)**
+**Driver Pro — $19.99/month or $179.99/year (save 25%)** _(lowered from $34.99 on 2026-12-02 — new, unproven app; prove value first)_
 
 - Unlimited loads
 - Full IFTA tab + CSV export
@@ -675,7 +675,7 @@ All payments via **RevenueCat** (wraps Apple IAP + Google Play Billing).
 ### Path to $50K MRR (illustrative mix)
 
 ```
-1,000 Driver Pro (monthly)  × $34.99  = $34,990
+1,000 Driver Pro (monthly)  × $19.99  = $19,990
 200  Fleet                  × $89.99  = $17,998
 20   Enterprise             × $229.99 = $4,600
                               Total   ≈ $57,588 MRR

@@ -306,7 +306,7 @@ Ordered by leverage.
 The build phase is over. Everything below serves one question: **do drivers who
 install actually reach the paywall and convert?** Ordered by leverage.
 
-**Reality check on the North Star:** $50K MRR ÷ $34.99 ≈ **1,430 paying subscribers**
+**Reality check on the North Star:** $50K MRR ÷ $19.99 ≈ **2,500 paying subscribers** (was ≈1,430 at the old $34.99)
 (fewer if annual mixes in). The near-term milestone is **the first 100 payers**, not
 1,430. Everything here is about learning what converts before spending to scale it.
 
@@ -374,9 +374,9 @@ Chosen channels:
   targeted, physically where the buyer already is.
 - **ASO** (see §4 below).
 
-**Unit economics to hold ad spend against:** at $34.99/mo and Apple's 15% Small
-Business Program cut, net ≈ **$29.74/subscriber/month**. $750/mo of ad spend needs
-**~25 net-new subscribers/month just to break even in month one** (better once you
+**Unit economics to hold ad spend against:** at $19.99/mo and Apple's 15% Small
+Business Program cut, net ≈ **$16.99/subscriber/month** (was $29.74 at $34.99). $750/mo of ad spend needs
+**~44 net-new subscribers/month just to break even in month one** (better once you
 credit lifetime value across months, worse if churn is high). Track CAC per channel in
 PostHog against `subscription_purchased` before scaling any channel up.
 
@@ -424,7 +424,7 @@ In progress 2026-07-29. Android surfaces a second store's worth of organic searc
 Full strategic detail in memory file `enterprise-strategy.md`. Key points:
 
 **Tier roadmap:**
-- **Driver Pro** ($34.99/mo) → $5–10M ARR — individual owner-operators. Building now.
+- **Driver Pro** ($19.99/mo; $34.99 until 2026-12-02) → $5–10M ARR — individual owner-operators. Building now.
 - **Fleet** ($89.99–149.99/mo, 2–10 trucks) → $25–50M ARR. Adds fleet dashboard,
   combined IFTA, dispatcher view, per-driver break-even.
 - **Enterprise** ($199–699/mo, 11–100+ trucks) → $50–100M ARR. Adds accounting
@@ -1336,7 +1336,7 @@ workflow (backlog #19), and a haptics pass on upgrade/purchase/main CTAs.
 - [ ] **`paywall_shown` → `subscription_purchased`** — this ratio is the business.
 - [ ] **`load_limit_hit`** — is the 15-load free cap actually driving upgrades?
 - [ ] Milestone to aim at: **first 100 paying subscribers.** ($50K MRR ≈ 1,430 subs
-      at $34.99 — not the near-term target.)
+      at $34.99; ≈2,500 at $19.99 — not the near-term target.)
 
 ## 🟢 4. Distribution — founder-anonymous by design
 > Hard constraint: no face, no podcasts, no partnerships. Don't re-propose those.
@@ -1345,8 +1345,8 @@ workflow (backlog #19), and a haptics pass on upgrade/purchase/main CTAs.
       have strict self-promo rules and there are only a handful of communities that
       matter, so a ban is unrecoverable.
 - [ ] **Trucker Facebook groups** — message the admin for permission before linking.
-- [ ] **ChatGPT ads (~$25/day ≈ $750/mo).** Hold it to a number: at $34.99 with
-      Apple's 15% Small Business cut you net ~$29.74/sub, so this needs **~25 net-new
+- [ ] **ChatGPT ads (~$25/day ≈ $750/mo).** Hold it to a number: at $19.99 with
+      Apple's 15% Small Business cut you net ~$16.99/sub, so this needs **~44 net-new
       subs/month to break even in month one.** Give it 30 days, then scale or kill.
 - [ ] **Instagram / TikTok ads** — static and carousel creative only, no video needed.
       Same measure-then-decide discipline.
@@ -1777,6 +1777,30 @@ modules, app.json, permissions) still need a full `eas build`.
 ---
 
 ## 6. Work Log (newest first)
+
+### 2026-12-02 — PRICE CHANGE (user decision): $19.99/mo · $179.99/yr
+
+User decided $34.99/mo was too much for a new, unproven app. **New prices: $19.99/month,
+$179.99/year** (= $15/mo, 25% off; user picked the recommended annual option). 7-day trial
+unchanged. Context given: price isn't today's bottleneck — only 2 of ~25 real users ever reached
+the paywall (onboarding drop-off is), so don't expect an immediate conversion jump.
+
+Code: paywall fallback prices → $19.99 / $179.99 (real prices always come live from the store via
+RevenueCat; the savings badge computes itself → "Save 25%"). Docs updated: REVENUECAT_SETUP.md,
+PRD.md, forward-looking numbers here (North Star ≈ 2,500 subs; net ≈ $16.99/sub after Apple's
+15%; $750/mo ads ≈ 44 subs/mo to break even). Historical log entries left as written.
+
+**USER ACTIONS (the price only changes once these are done):**
+1. App Store Connect → TruckerNet → Subscriptions → TruckerNet Pro → Monthly → Subscription
+   Prices → change to **$19.99** (US base; let Apple equalize other countries; start today).
+   Annual → **$179.99**. No current subscribers, so the "existing subscribers" choice doesn't
+   matter. The app picks up new prices automatically (no update needed; can take ~1 hour).
+2. App Store description: it states **$299.99/yr** — a price mismatch is a Guideline 2.3.2
+   issue (the guideline behind builds 10–11). In the next version submission, update it, or
+   better, remove explicit prices from the description (the store shows them anyway).
+3. truckernet.app pricing section still says $34.99 / $299.99 — update it.
+4. RevenueCat: nothing to change (prices come from the stores). Android: create the Play
+   products at $19.99 / $179.99 when that launch resumes.
 
 ### 2026-12-01 (later) — Repeatable layout sweep: every screen × every language × 17 phones
 
